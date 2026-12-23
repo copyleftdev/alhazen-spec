@@ -1,0 +1,537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/WorkspaceIntent",
+  "$defs": {
+    "WorkspaceIntent": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "alhazen/workspace/v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/WorkspaceBinding"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "command": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "const": "create_case"
+                },
+                "body": {
+                  "$ref": "#/$defs/Case"
+                }
+              },
+              "required": [
+                "operation",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "const": "propose_revision"
+                },
+                "body": {
+                  "$ref": "#/$defs/Case"
+                },
+                "case_id": {
+                  "$ref": "#/$defs/CaseId"
+                },
+                "if_match": {
+                  "$ref": "#/$defs/Seq"
+                }
+              },
+              "required": [
+                "operation",
+                "body",
+                "case_id",
+                "if_match"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "const": "propose_defect"
+                },
+                "body": {
+                  "$ref": "#/$defs/Draft"
+                }
+              },
+              "required": [
+                "operation",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "sending",
+            "conflict",
+            "quarantined",
+            "acknowledged"
+          ]
+        }
+      },
+      "required": [
+        "format",
+        "binding",
+        "idempotency_key",
+        "command",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "WorkspaceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization",
+        "project",
+        "principal",
+        "workspace_id",
+        "generation",
+        "scope"
+      ],
+      "properties": {
+        "organization": {
+          "$ref": "#/$defs/Id"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "principal": {
+          "$ref": "#/$defs/Id"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "generation": {
+          "$ref": "#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "Digest": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 71,
+      "pattern": "^blake3:[0-9a-f]{64}$"
+    },
+    "Case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "title",
+        "type",
+        "priority",
+        "traceability",
+        "execution",
+        "environment",
+        "assertions",
+        "evidence"
+      ],
+      "properties": {
+        "schema": {
+          "const": "alhazen/v1"
+        },
+        "id": {
+          "$ref": "#/$defs/CaseId"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        },
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "type": {
+          "$ref": "#/$defs/Id"
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "traceability": {
+          "$ref": "#/$defs/Trace"
+        },
+        "execution": {
+          "$ref": "#/$defs/Execution"
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceKind"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "generated_by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "agent",
+            "model",
+            "prompt_digest"
+          ],
+          "properties": {
+            "agent": {
+              "$ref": "#/$defs/Id"
+            },
+            "model": {
+              "$ref": "#/$defs/Id"
+            },
+            "prompt_digest": {
+              "$ref": "#/$defs/Digest"
+            }
+          }
+        }
+      }
+    },
+    "CaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^TC-[A-Z0-9]+-[0-9]+$"
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "Trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "component"
+      ],
+      "properties": {
+        "jira": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "repository": {
+          "$ref": "#/$defs/Id"
+        },
+        "component": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Path"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+    },
+    "Execution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "entrypoint",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "script",
+                "browser",
+                "property",
+                "simulation",
+                "chaos",
+                "mutation",
+                "performance",
+                "contract"
+              ]
+            },
+            "entrypoint": {
+              "$ref": "#/$defs/Path"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "method",
+            "route",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "api"
+              ]
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ]
+            },
+            "route": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^/[a-zA-Z0-9_{}./-]*$"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "request_fixture": {
+              "$ref": "#/$defs/Path"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "steps",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "exploratory"
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Text"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            }
+          }
+        }
+      ]
+    },
+    "Assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "actual",
+        "operator",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "actual": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "lt",
+            "lte",
+            "gt",
+            "gte"
+          ]
+        },
+        "expected": {
+          "$ref": "#/$defs/Scalar"
+        }
+      }
+    },
+    "Scalar": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        {
+          "type": "number",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "EvidenceKind": {
+      "type": "string",
+      "enum": [
+        "response_metadata",
+        "assertion_results",
+        "execution_log",
+        "screenshot",
+        "trace",
+        "recording",
+        "observation",
+        "report"
+      ]
+    },
+    "Seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "source",
+        "action",
+        "target",
+        "precondition",
+        "summary"
+      ],
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "jira.create",
+            "jira.comment",
+            "jira.transition",
+            "github.check"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/Id"
+        },
+        "precondition": {
+          "$ref": "#/$defs/Digest"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    }
+  }
+}

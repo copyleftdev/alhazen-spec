@@ -1,0 +1,20 @@
+# Overlays on expired-token.yaml
+valid:
+  - {runner: api, method: GET, route: /account, timeout_ms: 1000}
+  - {runner: manual, steps: [Record the rejection], timeout_ms: 60000}
+  - {runner: exploratory, steps: [Try adjacent expiry boundaries], timeout_ms: 60000}
+  - {runner: browser, entrypoint: spec/browser.js, timeout_ms: 6000}
+  - {runner: property, entrypoint: spec/property, seed: 123, timeout_ms: 3000}
+  - {runner: simulation, entrypoint: spec/sim, seed: 12, timeout_ms: 40000}
+  - {runner: chaos, entrypoint: spec/partition, timeout_ms: 60000}
+  - {runner: mutation, entrypoint: spec/mutants, timeout_ms: 30000}
+  - {runner: performance, entrypoint: spec/load, timeout_ms: 30000}
+  - {runner: contract, entrypoint: spec/v1, timeout_ms: 1000}
+invalid:
+  - {runner: script, entrypoint: ../bad, timeout_ms: 500}
+  - {runner: browser, entrypoint: /abs, timeout_ms: 500}
+  - {runner: shell, entrypoint: whoami, timeout_ms: 500}
+  - {runner: manual, steps: [], timeout_ms: 100}
+  - {runner: simulation, entrypoint: tests/foo, timeout_ms: 0}
+  - {runner: api, method: GET, route: 'https://other.invalid', timeout_ms: 100}
+  - {runner: script, entrypoint: tests/x, timeout_ms: 100, secret: forbidden}

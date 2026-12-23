@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project source binding, with secret references only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "source", "profile", "origin", "tenant", "resources", "access", "visibility", "webhook", "publish"],
+  "properties": {
+    "project": {"$ref": "#/$defs/Id"},
+    "source": {"$ref": "#/$defs/Id"},
+    "profile": {"enum": ["jira", "dc", "github", "ghes"]},
+    "origin": {"type": "string", "format": "uri", "pattern": "^https://[a-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9_-]+)*$"},
+    "tenant": {"$ref": "#/$defs/Id"},
+    "resources": {"type": "array", "minItems": 1, "maxItems": 1000, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9]+$"}},
+    "access": {"enum": ["anonymous_read", "oauth_3lo", "pat", "github_app"]},
+    "visibility": {"enum": ["public", "restricted"]},
+    "credential_ref": {"$ref": "#/$defs/Id"},
+    "webhook": {"enum": ["disabled", "JiraSecret", "JiraOAuth", "GitHubSecret"]},
+    "webhook_secret_ref": {"$ref": "#/$defs/Id"},
+    "publish": {"type": "boolean"}
+  },
+  "$defs": {"Id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"}},
+  "allOf": [
+    {
+      "if": {"properties": {"access": {"const": "anonymous_read"}}},
+      "then": {"properties": {"visibility": {"const": "public"}, "publish": {"const": false}, "webhook": {"const": "disabled"}, "credential_ref": false}},
+      "else": {"required": ["credential_ref"]}
+    },
+    {
+      "if": {"properties": {"webhook": {"const": "disabled"}}},
+      "then": {"properties": {"webhook_secret_ref": false}},
+      "else": {"required": ["webhook_secret_ref"]}
+    },
+    {
+      "if": {"properties": {"profile": {"const": "jira"}}},
+      "then": {"properties": {"access": {"enum": ["anonymous_read", "oauth_3lo"]}, "webhook": {"enum": ["disabled", "JiraSecret", "JiraOAuth"]}}}
+    },
+    {
+      "if": {"properties": {"profile": {"const": "dc"}}},
+      "then": {"properties": {"access": {"enum": ["anonymous_read", "pat"]}, "webhook": {"enum": ["disabled", "JiraSecret"]}}}
+    },
+    {
+      "if": {"properties": {"profile": {"enum": ["github", "ghes"]}}},
+      "then": {"properties": {"access": {"enum": ["anonymous_read", "github_app"]}, "webhook": {"enum": ["disabled", "GitHubSecret"]}}}
+    },
+    {
+      "if": {"properties": {"profile": {"enum": ["dc", "ghes"]}}},
+      "then": {"properties": {"publish": {"const": false}}}
+    },
+    {
+      "if": {"properties": {"profile": {"const": "github"}}},
+      "then": {"properties": {"origin": {"const": "https://api.github.com"}}}
+    },
+    {
+      "if": {"properties": {"access": {"const": "oauth_3lo"}}},
+      "then": {"properties": {"origin": {"const": "https://api.atlassian.com"}}}
+    },
+    {
+      "if": {"properties": {"access": {"const": "anonymous_read"}, "profile": {"const": "jira"}}},
+      "then": {"properties": {"origin": {"pattern": "^https://[a-z0-9-]+\\.atlassian\\.net$"}}}
+    }
+  ]
+}

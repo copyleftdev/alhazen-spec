@@ -1,0 +1,24 @@
+{
+  "resultType": "complete",
+  "cacheScope": "private",
+  "ttlMs": 0,
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "alhazen",
+      "title": "ALHAZEN Agora",
+      "version": "0.1.0"
+    }
+  },
+  "resourceTemplates": [
+    {
+      "name": "run",
+      "uriTemplate": "alhazen://projects/{project}/runs/{run_id}",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "history",
+      "uriTemplate": "alhazen://projects/{project}/cases/{case_id}/history{?as_of,cursor}",
+      "mimeType": "application/json"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# Visibility is per object. Each installed binding also pins origin, project, subject and grant.
+jira:
+  description: https://dac-static.atlassian.com/cloud/jira/platform/swagger-v3.v3.json
+  base: 'https://api.atlassian.com/ex/jira/{cloud_id}'
+  public_base: 'https://{site}.atlassian.net'
+  public: [getIssue, searchAndReconsileIssuesUsingJqlPost]
+  read: [getIssue, searchAndReconsileIssuesUsingJqlPost, getTransitions, getComment, getCreateIssueMetaIssueTypeId]
+  manage: [registerDynamicWebhooks, getDynamicWebhooksForApp, refreshWebhooks, deleteWebhookById]
+  publish: [createIssue, addComment, doTransition]
+  hooks: ['jira:issue_created', 'jira:issue_updated', 'jira:issue_deleted']
+  auth: [anonymous_read, oauth_3lo]
+  page: nextPageToken
+dc:
+  description: https://developer.atlassian.com/server/jira/platform/jira_software_dc_11002_swagger.v3.json
+  base: 'https://{host}{context}/rest'
+  path_prefix: /api/2/
+  read: [getIssue, searchUsingSearchRequest]
+  public: [getIssue, searchUsingSearchRequest]
+  publish: []
+  hooks: ['jira:issue_created', 'jira:issue_updated', 'jira:issue_deleted']
+  auth: [anonymous_read, pat]
+  page: startAt
+github:
+  description: https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.2026-03-10.json
+  base: https://api.github.com
+  api_version: '2026-03-10'
+  public: &public [repos/get, pulls/list, pulls/get, pulls/list-files, repos/compare-commits, repos/get-commit]
+  read: &read [repos/get, pulls/list, pulls/get, pulls/list-files, repos/compare-commits, repos/get-commit, checks/get, checks/list-for-ref]
+  manage: &manage [apps/create-installation-access-token]
+  publish: [checks/create, checks/update]
+  hooks: &hooks [pull_request, push, check_run, installation, installation_repositories]
+  auth: [anonymous_read, github_app]
+  page: Link
+ghes:
+  description: https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/ghes-3.20/ghes-3.20.json
+  base: 'https://{host}/api/v3'
+  api_version: '2022-11-28'
+  public: *public
+  read: *read
+  manage: *manage
+  publish: []
+  hooks: *hooks
+  auth: [anonymous_read, github_app]
+  page: Link

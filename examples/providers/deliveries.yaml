@@ -1,0 +1,50 @@
+# Synthetic consumed subsets. auth is the result of a verifier, never a caller-set field.
+- &pr
+  profile: github
+  auth: GitHubSecret
+  headers: {X-GitHub-Delivery: d1, X-GitHub-Event: pull_request}
+  body: {installation: {id: 40}, repository: {id: 7, private: true, visibility: private}, action: synchronize, number: 18, pull_request: {}}
+  expected: reconcile
+- <<: *pr
+  expected: duplicate
+- <<: *pr
+  body: {installation: {id: 40}, repository: {id: 7, private: false}, action: opened, number: 19, pull_request: {}}
+  expected: conflict
+- <<: *pr
+  auth: invalid
+  expected: reject
+- <<: *pr
+  headers: {X-GitHub-Delivery: d2, X-GitHub-Event: push}
+  body: {installation: {id: 40}, repository: {id: 7, private: false}, ref: refs/heads/main, before: abc, after: def}
+  expected: reconcile
+- <<: *pr
+  headers: {X-GitHub-Delivery: d3, X-GitHub-Event: installation_repositories}
+  body: {installation: {id: 40}, action: removed}
+  expected: suspend
+- <<: *pr
+  body: {installation: {id: 41}, action: deleted}
+  expected: reject
+- &issue
+  profile: jira
+  auth: JiraOAuth
+  headers: {X-Atlassian-Webhook-Identifier: d1}
+  body: {webhookEvent: 'jira:issue_updated', issue: {id: '101', key: DEMO-1}, matchedWebhookIds: [3]}
+  expected: reconcile
+- <<: *issue
+  expected: duplicate
+- <<: *issue
+  headers: {}
+  expected: reject
+- <<: *issue
+  auth: JiraSecret
+  expected: reject
+- <<: *issue
+  profile: jira_dc
+  auth: JiraSecret
+  headers: {}
+  expected: reconcile
+- <<: *issue
+  profile: jira_dc
+  auth: JiraSecret
+  headers: {}
+  expected: duplicate

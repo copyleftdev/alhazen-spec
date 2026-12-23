@@ -1,0 +1,56 @@
+# Minimal consumed projections, tolerant of new provider fields. Access changes can arrive without an issue or repo.
+jira:
+  route: /v1/hooks/jira/{source}
+  auth: [JiraSecret, JiraOAuth]
+  headers: [X-Atlassian-Webhook-Identifier]
+  body: &jira
+    type: object
+    required: [webhookEvent, issue]
+    properties:
+      webhookEvent: {type: string, enum: ['jira:issue_created', 'jira:issue_updated', 'jira:issue_deleted']}
+      issue:
+        type: object
+        required: [id, key]
+        properties:
+          id: {type: string, pattern: '^[0-9]+$'}
+          key: {type: string, minLength: 1}
+      matchedWebhookIds: {type: array, items: {type: integer}}
+jira_dc:
+  route: /v1/hooks/jira-dc/{source}
+  auth: [JiraSecret]
+  headers: []
+  body: *jira
+github:
+  route: /v1/hooks/github/{source}
+  auth: [GitHubSecret]
+  headers: [X-GitHub-Delivery, X-GitHub-Event]
+  body:
+    type: object
+    required: [installation]
+    properties:
+      installation:
+        type: object
+        required: [id]
+        properties:
+          id: {type: integer, minimum: 1}
+      repository:
+        type: object
+        required: [id, private]
+        properties:
+          id: {type: integer, minimum: 1}
+          private: {type: boolean}
+          visibility: {type: string, enum: [public, private, internal]}
+      action: {type: string}
+      number: {type: integer, minimum: 1}
+      ref: {type: string}
+      before: {type: string}
+      after: {type: string}
+      pull_request: {type: object}
+      check_run: {type: object}
+    anyOf:
+      - required: [repository, number, action, pull_request]
+      - required: [repository, ref, before, after]
+      - required: [repository, action, check_run]
+      - required: [action]
+        properties:
+          action: {enum: [created, deleted, suspend, unsuspend, new_permissions_accepted, added, removed]}

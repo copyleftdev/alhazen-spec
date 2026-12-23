@@ -1,0 +1,2814 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Event",
+  "$defs": {
+    "Event": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Event_test_case_created"
+        },
+        {
+          "$ref": "#/$defs/Event_test_case_revised"
+        },
+        {
+          "$ref": "#/$defs/Event_test_case_validated"
+        },
+        {
+          "$ref": "#/$defs/Event_test_case_approved"
+        },
+        {
+          "$ref": "#/$defs/Event_test_run_queued"
+        },
+        {
+          "$ref": "#/$defs/Event_test_run_started"
+        },
+        {
+          "$ref": "#/$defs/Event_test_run_heartbeat"
+        },
+        {
+          "$ref": "#/$defs/Event_test_assertion_observed"
+        },
+        {
+          "$ref": "#/$defs/Event_test_artifact_recorded"
+        },
+        {
+          "$ref": "#/$defs/Event_test_run_completed"
+        },
+        {
+          "$ref": "#/$defs/Event_test_run_cancelled"
+        },
+        {
+          "$ref": "#/$defs/Event_test_run_expired"
+        },
+        {
+          "$ref": "#/$defs/Event_finding_detected"
+        },
+        {
+          "$ref": "#/$defs/Event_finding_classified"
+        },
+        {
+          "$ref": "#/$defs/Event_regression_detected"
+        },
+        {
+          "$ref": "#/$defs/Event_decision_recorded"
+        },
+        {
+          "$ref": "#/$defs/Event_defect_linked"
+        },
+        {
+          "$ref": "#/$defs/Event_requirement_changed"
+        },
+        {
+          "$ref": "#/$defs/Event_change_observed"
+        },
+        {
+          "$ref": "#/$defs/Event_coverage_invalidated"
+        },
+        {
+          "$ref": "#/$defs/Event_source_health_changed"
+        },
+        {
+          "$ref": "#/$defs/Event_quality_gate_evaluated"
+        },
+        {
+          "$ref": "#/$defs/Event_proposal_drafted"
+        },
+        {
+          "$ref": "#/$defs/Event_proposal_reviewed"
+        },
+        {
+          "$ref": "#/$defs/Event_proposal_superseded"
+        },
+        {
+          "$ref": "#/$defs/Event_proposal_dispatched"
+        },
+        {
+          "$ref": "#/$defs/Event_proposal_confirmed"
+        }
+      ]
+    },
+    "Event_test_case_created": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.case.created"
+        },
+        "producer": {
+          "const": "Codex"
+        },
+        "data": {
+          "$ref": "#/$defs/Revision"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "Seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "Actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "human",
+            "agent",
+            "service",
+            "runner"
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec",
+        "digest",
+        "author"
+      ],
+      "properties": {
+        "spec": {
+          "$ref": "#/$defs/Case"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "author": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "title",
+        "type",
+        "priority",
+        "traceability",
+        "execution",
+        "environment",
+        "assertions",
+        "evidence"
+      ],
+      "properties": {
+        "schema": {
+          "const": "alhazen/v1"
+        },
+        "id": {
+          "$ref": "#/$defs/CaseId"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        },
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "type": {
+          "$ref": "#/$defs/Id"
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "traceability": {
+          "$ref": "#/$defs/Trace"
+        },
+        "execution": {
+          "$ref": "#/$defs/Execution"
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceKind"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "generated_by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "agent",
+            "model",
+            "prompt_digest"
+          ],
+          "properties": {
+            "agent": {
+              "$ref": "#/$defs/Id"
+            },
+            "model": {
+              "$ref": "#/$defs/Id"
+            },
+            "prompt_digest": {
+              "$ref": "#/$defs/Digest"
+            }
+          }
+        }
+      }
+    },
+    "CaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^TC-[A-Z0-9]+-[0-9]+$"
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "Trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "component"
+      ],
+      "properties": {
+        "jira": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "repository": {
+          "$ref": "#/$defs/Id"
+        },
+        "component": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Path"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+    },
+    "Execution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "entrypoint",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "script",
+                "browser",
+                "property",
+                "simulation",
+                "chaos",
+                "mutation",
+                "performance",
+                "contract"
+              ]
+            },
+            "entrypoint": {
+              "$ref": "#/$defs/Path"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "method",
+            "route",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "api"
+              ]
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ]
+            },
+            "route": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^/[a-zA-Z0-9_{}./-]*$"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "request_fixture": {
+              "$ref": "#/$defs/Path"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "steps",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "exploratory"
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Text"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            }
+          }
+        }
+      ]
+    },
+    "Assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "actual",
+        "operator",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "actual": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "lt",
+            "lte",
+            "gt",
+            "gte"
+          ]
+        },
+        "expected": {
+          "$ref": "#/$defs/Scalar"
+        }
+      }
+    },
+    "Scalar": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        {
+          "type": "number",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "EvidenceKind": {
+      "type": "string",
+      "enum": [
+        "response_metadata",
+        "assertion_results",
+        "execution_log",
+        "screenshot",
+        "trace",
+        "recording",
+        "observation",
+        "report"
+      ]
+    },
+    "Digest": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 71,
+      "pattern": "^blake3:[0-9a-f]{64}$"
+    },
+    "Event_test_case_revised": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.case.revised"
+        },
+        "producer": {
+          "const": "Codex"
+        },
+        "data": {
+          "$ref": "#/$defs/Revision"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Event_test_case_validated": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.case.validated"
+        },
+        "producer": {
+          "const": "Codex"
+        },
+        "data": {
+          "$ref": "#/$defs/RevisionRef"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "RevisionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "case_id": {
+          "$ref": "#/$defs/CaseId"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Event_test_case_approved": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.case.approved"
+        },
+        "producer": {
+          "const": "Codex"
+        },
+        "data": {
+          "$ref": "#/$defs/RevisionRef"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Event_test_run_queued": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.run.queued"
+        },
+        "producer": {
+          "const": "Praxis"
+        },
+        "data": {
+          "$ref": "#/$defs/Queued"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Queued": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "target",
+        "epoch",
+        "policy"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "epoch": {
+          "$ref": "#/$defs/Epoch"
+        },
+        "policy": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "build",
+        "commit",
+        "environment"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/RevisionRef"
+        },
+        "build": {
+          "$ref": "#/$defs/Id"
+        },
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "environment": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Commit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "Epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Event_test_run_started": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.run.started"
+        },
+        "producer": {
+          "const": "Praxis"
+        },
+        "data": {
+          "$ref": "#/$defs/Lease"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "lease_id",
+        "runner",
+        "expires_at"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "runner": {
+          "$ref": "#/$defs/Id"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "Event_test_run_heartbeat": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.run.heartbeat"
+        },
+        "producer": {
+          "const": "Praxis"
+        },
+        "data": {
+          "$ref": "#/$defs/Lease"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Event_test_assertion_observed": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.assertion.observed"
+        },
+        "producer": {
+          "const": "Praxis"
+        },
+        "data": {
+          "$ref": "#/$defs/Observation"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "lease_id",
+        "assertion_id",
+        "actual",
+        "passed"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "assertion_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "actual": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "passed": {
+          "$ref": "#/$defs/Bool"
+        }
+      }
+    },
+    "Bool": {
+      "type": "boolean"
+    },
+    "Event_test_artifact_recorded": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.artifact.recorded"
+        },
+        "producer": {
+          "const": "Veritas"
+        },
+        "data": {
+          "$ref": "#/$defs/Artifact"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "lease_id",
+        "artifact_id",
+        "digest",
+        "bytes",
+        "kind",
+        "classification"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind"
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "restricted"
+          ]
+        }
+      }
+    },
+    "Event_test_run_completed": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.run.completed"
+        },
+        "producer": {
+          "const": "Praxis"
+        },
+        "data": {
+          "$ref": "#/$defs/Result"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "lease_id",
+        "exit",
+        "outcome",
+        "assertions",
+        "artifacts"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "exit": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "error",
+            "blocked"
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "inconclusive",
+        "blocked"
+      ]
+    },
+    "Event_test_run_cancelled": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.run.cancelled"
+        },
+        "producer": {
+          "const": "Praxis"
+        },
+        "data": {
+          "$ref": "#/$defs/RunStop"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "RunStop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "reason"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "reason": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Event_test_run_expired": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "test.run.expired"
+        },
+        "producer": {
+          "const": "Praxis"
+        },
+        "data": {
+          "$ref": "#/$defs/RunStop"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Event_finding_detected": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "finding.detected"
+        },
+        "producer": {
+          "const": "Veritas"
+        },
+        "data": {
+          "$ref": "#/$defs/Finding"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "run_id",
+        "assertion_id",
+        "fingerprint"
+      ],
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "assertion_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Event_finding_classified": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "finding.classified"
+        },
+        "producer": {
+          "const": "Sentinel"
+        },
+        "data": {
+          "$ref": "#/$defs/Decision"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "subject",
+        "function",
+        "model_version",
+        "inputs",
+        "question",
+        "output",
+        "confidence",
+        "abstained",
+        "evidence"
+      ],
+      "properties": {
+        "decision_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "subject": {
+          "$ref": "#/$defs/Id"
+        },
+        "function": {
+          "type": "string",
+          "enum": [
+            "failure_classify",
+            "regression_relevance",
+            "duplicate_likelihood",
+            "coverage_assess",
+            "test_priority",
+            "evidence_quality",
+            "flakiness_classify",
+            "assertion_strength"
+          ]
+        },
+        "model_version": {
+          "$ref": "#/$defs/Id"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Digest"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "question": {
+          "$ref": "#/$defs/Text"
+        },
+        "output": {
+          "$ref": "#/$defs/Id"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Probability"
+        },
+        "abstained": {
+          "$ref": "#/$defs/Bool"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "Event_regression_detected": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "regression.detected"
+        },
+        "producer": {
+          "const": "Sentinel"
+        },
+        "data": {
+          "$ref": "#/$defs/Regression"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Regression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "baseline_run",
+        "failed_run"
+      ],
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "baseline_run": {
+          "$ref": "#/$defs/Id"
+        },
+        "failed_run": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Event_decision_recorded": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "decision.recorded"
+        },
+        "producer": {
+          "const": "Sentinel"
+        },
+        "data": {
+          "$ref": "#/$defs/Decision"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Event_defect_linked": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "defect.linked"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/Link"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "source",
+        "issue_id"
+      ],
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "issue_id": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Event_requirement_changed": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "requirement.changed"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/Requirement"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "issue_id",
+        "key",
+        "updated",
+        "snapshot",
+        "state"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "issue_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "key": {
+          "$ref": "#/$defs/Id"
+        },
+        "updated": {
+          "$ref": "#/$defs/Time"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Digest"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "open",
+            "resolved",
+            "reopened",
+            "removed",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "Event_change_observed": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "change.observed"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/Change"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "repo_id",
+        "base",
+        "head",
+        "components",
+        "complete"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "repo_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "base": {
+          "$ref": "#/$defs/Commit"
+        },
+        "head": {
+          "$ref": "#/$defs/Commit"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "complete": {
+          "$ref": "#/$defs/Bool"
+        }
+      }
+    },
+    "Event_coverage_invalidated": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "coverage.invalidated"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/Invalidation"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Invalidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "epoch",
+        "cause_event",
+        "reason"
+      ],
+      "properties": {
+        "case_id": {
+          "$ref": "#/$defs/CaseId"
+        },
+        "epoch": {
+          "$ref": "#/$defs/Epoch"
+        },
+        "cause_event": {
+          "$ref": "#/$defs/Id"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "revision",
+            "requirement",
+            "code",
+            "policy",
+            "expired",
+            "integrity",
+            "access"
+          ]
+        }
+      }
+    },
+    "Event_source_health_changed": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "source.health.changed"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/SourceHealth"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "SourceHealth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "state"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "current",
+            "partial",
+            "denied",
+            "unavailable"
+          ]
+        },
+        "watermark": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "Event_quality_gate_evaluated": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "quality.gate.evaluated"
+        },
+        "producer": {
+          "const": "Axiom"
+        },
+        "data": {
+          "$ref": "#/$defs/Gate"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "decision",
+        "reasons",
+        "run_ids"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/GateRequest"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "run_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000,
+          "uniqueItems": true
+        }
+      }
+    },
+    "GateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "environment",
+        "as_of",
+        "policy"
+      ],
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/Id"
+        },
+        "environment": {
+          "$ref": "#/$defs/Id"
+        },
+        "as_of": {
+          "$ref": "#/$defs/Watermark"
+        },
+        "policy": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Watermark": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Event_proposal_drafted": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "proposal.drafted"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/Proposal"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "draft",
+        "digest",
+        "author"
+      ],
+      "properties": {
+        "proposal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "draft": {
+          "$ref": "#/$defs/Draft"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "author": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "source",
+        "action",
+        "target",
+        "precondition",
+        "summary"
+      ],
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "jira.create",
+            "jira.comment",
+            "jira.transition",
+            "github.check"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/Id"
+        },
+        "precondition": {
+          "$ref": "#/$defs/Digest"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Event_proposal_reviewed": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "proposal.reviewed"
+        },
+        "producer": {
+          "const": "Axiom"
+        },
+        "data": {
+          "$ref": "#/$defs/Review"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "digest",
+        "decision"
+      ],
+      "properties": {
+        "proposal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        }
+      }
+    },
+    "Event_proposal_superseded": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "proposal.superseded"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/ProposalReason"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ProposalReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "reason"
+      ],
+      "properties": {
+        "proposal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "reason": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Event_proposal_dispatched": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "proposal.dispatched"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/Dispatch"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Dispatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "digest",
+        "receipt"
+      ],
+      "properties": {
+        "proposal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Event_proposal_confirmed": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "proposal.confirmed"
+        },
+        "producer": {
+          "const": "Nexus"
+        },
+        "data": {
+          "$ref": "#/$defs/Confirmation"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "project",
+        "schema_version",
+        "recorded_at",
+        "actor",
+        "correlation_id",
+        "entities",
+        "type",
+        "producer",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "external_id",
+        "readback"
+      ],
+      "properties": {
+        "proposal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "external_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "readback": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    }
+  }
+}

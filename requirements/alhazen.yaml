@@ -1,0 +1,425 @@
+# ID -> [normative text, owner, verifier, gate, RFC, acceptance method, optional model property]
+ALH-LED-01:
+- The same canonical prefix must reconstruct the same deterministic quality state.
+- Chronos
+- Contract QA
+- M0
+- 0001-ledger.md
+- Compare consumer state with full replay at each prefix.
+- Replay.PrefixEquivalent
+ALH-LED-02:
+- Duplicate deliveries must have no additional effect and a gap must stop projection.
+- Chronos
+- Contract QA
+- M0
+- 0001-ledger.md
+- Reorder, duplicate and withhold a committed delivery.
+- Replay.NoSkip
+ALH-LED-03:
+- An authorized consumer must catch up after writes quiesce under fair repair and drain.
+- Chronos
+- Contract QA
+- M0
+- 0001-ledger.md
+- Check temporal progress over bounded histories.
+- Replay.EventualCatchUp
+ALH-LED-04:
+- Each event must carry the typed identity, producer, actor, correlation, entity and sequence envelope.
+- Chronos
+- Contract QA
+- M0
+- 0002-interfaces.md
+- Check positive and cross-type negative event fixtures.
+- null
+ALH-LED-05:
+- A command receipt, state guards and outbox must commit atomically with the ledger.
+- Chronos
+- Contract QA
+- M2
+- 0001-ledger.md
+- Crash at each storage boundary and retry the same key.
+- null
+ALH-CAS-01:
+- Every revision must be immutable, hashable and portable as an alhazen/v1 document.
+- Codex
+- Contract QA
+- M1
+- 0001-ledger.md
+- Round-trip the token case and reject a changed digest.
+- null
+ALH-CAS-02:
+- All supported adapter families must preserve the common measurement and evidence contract.
+- Codex
+- Contract QA
+- M1
+- 0001-ledger.md
+- Import every runner fixture and reject unsafe paths.
+- null
+ALH-CAS-03:
+- Human and agent drafts must pass the same validation and independent human review.
+- Codex
+- Contract QA
+- M1
+- 0001-ledger.md
+- Attempt self-approval and agent approval.
+- null
+ALH-RUN-01:
+- Scheduling must require an approved revision and pin the build, commit, environment, policy and epoch.
+- Praxis
+- Contract QA
+- M2
+- 0001-ledger.md
+- Change a revision between validation and scheduling.
+- Verification.ApprovalBeforeRun
+ALH-RUN-02:
+- Terminal attempts must stay sealed after cancellation, expiry, completion or retry.
+- Praxis
+- Contract QA
+- M2
+- 0001-ledger.md
+- Race a late completion against lease expiry.
+- Verification.TerminalStable
+ALH-RUN-03:
+- A pass must require all declared comparisons and required evidence.
+- Veritas
+- Contract QA
+- M2
+- 0001-ledger.md
+- Delete an evidence kind while retaining a claimed pass.
+- Verification.EvidenceBeforePass
+ALH-RUN-04:
+- An authorized retry must preserve earlier failures and their evidence.
+- Chronos
+- Contract QA
+- M2
+- 0001-ledger.md
+- Observe a failed run followed by a verified retry.
+- Verification.PreserveFailures
+ALH-RUN-05:
+- Artifact handles must bind verified bytes, classification and one fenced attempt.
+- Veritas
+- Contract QA
+- M2
+- 0001-ledger.md
+- Alter staged bytes and reuse a lease on another attempt.
+- null
+ALH-API-01:
+- Every project mutation must require an idempotency key and existing aggregate mutations must check the version.
+- Agora
+- Contract QA
+- M0
+- 0002-interfaces.md
+- Compare operation headers with MCP arguments.
+- null
+ALH-API-02:
+- MCP tools must validate against the pinned protocol and route through the same permission checks as HTTP.
+- Agora
+- Contract QA
+- M3
+- 0002-interfaces.md
+- Validate discovery and calls, then run parity checks as two roles.
+- null
+ALH-API-03:
+- Approvals, runner-only actions and gate evaluation must stay outside the agent tool catalog.
+- Axiom
+- Contract QA
+- M3
+- 0002-interfaces.md
+- Compare denied operations with published tool names.
+- null
+ALH-API-04:
+- Project isolation and current ACLs must apply to every historical read, cursor and subscription.
+- Axiom
+- Contract QA
+- M3
+- 0002-interfaces.md
+- Revoke an identity while reading a historical page.
+- null
+ALH-API-05:
+- CLI replay must read the recorded prefix without invoking runners or integrations.
+- Chronos
+- Contract QA
+- M3
+- 0002-interfaces.md
+- Replay while all outbound transports are denied.
+- null
+ALH-SRC-01:
+- Jira must own issue lifecycle and GitHub must own repository and change identity.
+- Nexus
+- Contract QA
+- M4
+- 0003-providers.md
+- Check renamed issues, moved repositories and reopened defects.
+- null
+ALH-SRC-02:
+- The four provider profiles must distinguish resource visibility, app distribution and deployment.
+- Nexus
+- Contract QA
+- M4
+- 0003-providers.md
+- Compare upstream operations and verify allowed reads using separate accounts.
+- null
+ALH-SRC-03:
+- Authenticate deliveries before durable acknowledgement and reconcile missed, stale or partial notifications.
+- Nexus
+- Contract QA
+- M4
+- 0003-providers.md
+- Inject a duplicate, dropped page, expired subscription and lost grant.
+- null
+ALH-SRC-04:
+- Dispatch must recheck human review, access and target preconditions.
+- Axiom
+- Contract QA
+- M4
+- 0003-providers.md
+- Revoke access after review.
+- Egress.AuthorizedAtDispatch
+ALH-SRC-05:
+- An approved action must never publish restricted evidence to a public destination.
+- Axiom
+- Contract QA
+- M4
+- 0003-providers.md
+- Change destination visibility between draft and send.
+- Egress.NoPrivateToPublic
+ALH-SRC-06:
+- Uncertain writes must await exact readback and must never retry blindly.
+- Nexus
+- Contract QA
+- M4
+- 0003-providers.md
+- Drop the provider response after acceptance.
+- Egress.NoBlindRetry
+ALH-OBS-01:
+- Present seven evidence states and never treat an invalidated pass as current verification.
+- Observatory
+- Contract QA
+- M5
+- 0001-ledger.md
+- Invalidate a running attempt before it finishes.
+- Verification.NoStaleGreen
+ALH-OBS-02:
+- Release evaluation must deny an empty scope, incomplete sources or missing required proof.
+- Axiom
+- Contract QA
+- M5
+- 0001-ledger.md
+- Vary the denominator and simulate a truncated diff.
+- Release.AllRequired
+ALH-OBS-03:
+- Historical graph queries must preserve provenance and report incomplete traversal.
+- Nexus
+- Contract QA
+- M5
+- 0004-intelligence.md
+- Compare two releases on a renamed component.
+- null
+ALH-OBS-04:
+- Live refresh must resume from an authorized watermark and preserve pinned history.
+- Observatory
+- Contract QA
+- M5
+- 0002-interfaces.md
+- Interrupt SSE delivery then expire a cursor.
+- null
+ALH-OBS-05:
+- Activity must explain quality changes without employee productivity rankings.
+- Observatory
+- Contract QA
+- M5
+- 0004-intelligence.md
+- Review team views and activity response shape.
+- null
+ALH-INT-01:
+- A probabilistic classification must never change a measured failure.
+- Sentinel
+- Contract QA
+- M6
+- 0004-intelligence.md
+- Inject a confident infrastructure classification.
+- Verification.AdviceCannotOverride
+ALH-INT-02:
+- Decisions must retain input, question, output, model, evidence, confidence and abstention.
+- Sentinel
+- Contract QA
+- M6
+- 0004-intelligence.md
+- Replay the stored decision with no model available.
+- null
+ALH-INT-03:
+- Benchmark calibration, coverage and abstention on frozen labeled examples before enabling recommendations.
+- Sentinel
+- Contract QA
+- M6
+- 0004-intelligence.md
+- Compare held-out results with the preregistered baseline.
+- null
+ALH-VFY-01:
+- The verification campaign must detect named planted defects and preserve replay seeds.
+- Verification
+- Independent review
+- M7
+- 0001-ledger.md
+- Run the expected counterexamples, mutation and deterministic fault campaigns.
+- null
+ALH-SYN-01:
+- The organization service alone must allocate shared positions and commit authoritative results.
+- Chronos
+- Contract QA
+- M1
+- 0005-persistence.md
+- Race a competing peer and a local submission against one version.
+- Workspace.NoOverwrite
+ALH-SYN-02:
+- Hydration must atomically install an authorized complete image and its cursor.
+- Chronos
+- Contract QA
+- M1
+- 0005-persistence.md
+- Interrupt staging and reject mixed or corrupt pages.
+- Workspace.AtomicInstall
+ALH-SYN-03:
+- Dehydration must preserve unacknowledged edits and unresolved conflicts across a restart.
+- Codex
+- Contract QA
+- M1
+- 0005-persistence.md
+- Interrupt a flush before the reply and try to detach.
+- Workspace.NoLostDraft
+ALH-SYN-04:
+- An identical retried intent must return its first receipt with no second effect.
+- Chronos
+- Contract QA
+- M1
+- 0005-persistence.md
+- Lose a committed reply and resubmit the same key.
+- Workspace.NoDoubleCommit
+ALH-SYN-05:
+- A known grant loss must hide the local view and isolate pending work.
+- Axiom
+- Contract QA
+- M3
+- 0005-persistence.md
+- Change each binding field and revoke a hydrated workspace.
+- Workspace.ScopeIsolated
+ALH-SYN-06:
+- A disconnected workspace must never issue approvals, publish to a provider or authorize release.
+- Axiom
+- Contract QA
+- M3
+- 0005-persistence.md
+- Try all online-only operations through the journal schema.
+- null
+ALH-SYN-07:
+- Migration must fence the old writer, verify the recovered prefix and retain unresolved receipts.
+- Chronos
+- Contract QA
+- M2
+- 0005-persistence.md
+- Recover after an interrupted cutover and check generation rejection.
+- null
+ALH-DST-01:
+- The complete modeled universe must resume from a checkpoint with the same final digest as uninterrupted execution.
+- Verification
+- Independent review
+- M0
+- 0006-dst.md
+- Compare both paths for every seed and reject a changed checkpoint.
+- null
+ALH-DST-02:
+- Each seed must reach the declared fault conditions with synthetic providers and no live credentials.
+- Verification
+- Independent review
+- M0
+- 0006-dst.md
+- Enforce the coverage list and both competing winners across the campaign.
+- null
+ALH-DST-03:
+- Storage and HTTP assumptions must be challenged separately with disposable infrastructure and the same fixtures.
+- Verification
+- Independent review
+- M0
+- 0006-dst.md
+- Check WAL visibility, PostgreSQL rollback, HTTP pagination, denial and rehydration.
+- null
+ALH-DST-04:
+- Production adapters must be compared against the reference universe before certification.
+- Verification
+- Independent review
+- M7
+- 0006-dst.md
+- Pin production builds and replay reduced failing traces using the same input versions.
+- null
+ALH-DST-05:
+- Advancing through idle time must preserve lease boundaries, evidence age and release decisions.
+- Verification
+- Independent review
+- M0
+- 0007-time.md
+- Compare event jumps, sliced execution and a bounded closed-form clock observer.
+- TimeAdvance.SameDecision
+ALH-DST-06:
+- Generated workloads must overlap incidents and reach all required conditions per seed.
+- Verification
+- Independent review
+- M0
+- 0007-time.md
+- Exercise concurrent organizations, finite workers, partitions, delivery faults and repair.
+- null
+ALH-DST-07:
+- A campaign must restore pending timers, actor state and random streams with identical outcomes.
+- Verification
+- Independent review
+- M0
+- 0007-time.md
+- Compare a resumed world with uninterrupted execution and reject altered snapshots.
+- null
+ALH-DST-08:
+- The oracle must expose a moving release target that disagrees with cached verification.
+- Verification
+- Independent review
+- M0
+- 0007-time.md
+- Fork a checkpoint before readback and require the injected cached approval to fail.
+- null
+ALH-DST-09:
+- Reduce each planted failure to facts retaining the original action and invariant.
+- Verification
+- Independent review
+- M0
+- 0007-time.md
+- Reject other errors and test each possible single deletion from the witness.
+- null
+ALH-DST-10:
+- Inspection and simulation must call one deterministic Rust evaluator with explicit time and source inputs.
+- Axiom
+- Contract QA
+- M0
+- 0008-shadow.md
+- Cross-check all strict examples and the restored preflight decision against the Rust process.
+- null
+ALH-DST-11:
+- Policy comparisons must preserve the original world and use identical observations and wait intervals.
+- Verification
+- Independent review
+- M0
+- 0008-shadow.md
+- Compare the annual world digest with the unobserved control and score every paired check independently.
+- null
+ALH-DST-12:
+- A failed preflight must stay denied and a moving reference must match the verified commit at use.
+- Axiom
+- Independent review
+- M0
+- 0008-shadow.md
+- Check the time gap, lost condition, scope change and proof expiry under a simulated conditional boundary.
+- ReleaseUse.ExactHead
+ALH-DST-13:
+- Experiment receipts must survive restart and reject conflicting inputs or outputs for an existing identity.
+- Chronos
+- Contract QA
+- M0
+- 0008-shadow.md
+- Compare memory and reopened SQLite WAL results and test rollback after an interrupted batch.
+- null

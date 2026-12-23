@@ -1,0 +1,3254 @@
+openapi: 3.1.1
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: ALHAZEN control plane
+  version: 0.1.0
+servers:
+- url: https://alhazen.example.org
+security:
+- Principal: []
+paths:
+  /v1/projects/{project}/cases:
+    get:
+      operationId: search_cases
+      summary: Filter immutable case revisions by title or by component and tag.
+      x-permission: cases.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: q
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Text'
+      - name: component
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: tag
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cases'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: create_case
+      summary: Create the first immutable draft.
+      x-permission: cases.write
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Case'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/requirements:
+    get:
+      operationId: get_requirements
+      summary: List visible requirement snapshots with provider freshness.
+      x-permission: trace.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: source
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/cases/{case_id}/history:
+    get:
+      operationId: get_test_history
+      summary: Inspect all attempts including failures before successful retries.
+      x-permission: runs.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: case_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CaseId'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/cases/{case_id}/validation:
+    post:
+      operationId: validate_case
+      summary: Validate the exact stored draft against schema and policy.
+      x-permission: cases.write
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: case_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CaseId'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRef'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/cases/{case_id}/revisions:
+    post:
+      operationId: propose_revision
+      summary: Append the next version without changing prior results.
+      x-permission: cases.write
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: case_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CaseId'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Case'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/cases/{case_id}/approval:
+    post:
+      operationId: approve_revision
+      summary: Approve the validated digest as an independent human.
+      x-permission: cases.approve
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: case_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CaseId'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRef'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs:
+    post:
+      operationId: schedule_run
+      summary: Queue an authorized approved revision on a fixed build and environment.
+      x-permission: runs.schedule
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Target'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Queued'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs/{run_id}:
+    get:
+      operationId: get_run
+      summary: Read one attempt and its immutable target.
+      x-permission: runs.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs/{run_id}/cancel:
+    post:
+      operationId: cancel_run
+      summary: Cancel a queued or running attempt.
+      x-permission: runs.cancel
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs/{run_id}/start:
+    post:
+      operationId: start_run
+      summary: Claim an assigned queued run.
+      x-permission: runner.claim
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Claim'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lease'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs/{run_id}/heartbeat:
+    post:
+      operationId: heartbeat_run
+      summary: Renew a live runner lease.
+      x-permission: runner.report
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Fence'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lease'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs/{run_id}/assertions:
+    post:
+      operationId: observe_assertion
+      summary: Measure one declared assertion under a live lease.
+      x-permission: runner.report
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Sample'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: get_assertions
+      summary: Read assertion measurements.
+      x-permission: evidence.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assertions'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs/{run_id}/artifacts:
+    post:
+      operationId: attach_evidence
+      summary: Verify a pre-staged object and record a safe artifact handle.
+      x-permission: evidence.attach
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Staged'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artifact'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: get_artifacts
+      summary: Read evidence manifests without signed URLs or bytes.
+      x-permission: evidence.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artifacts'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/runs/{run_id}/completion:
+    post:
+      operationId: complete_run
+      summary: Seal an attempt with a verdict calculated from recorded observations.
+      x-permission: runner.report
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Finish'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/regressions:
+    get:
+      operationId: find_regressions
+      summary: Find failures following verified baselines.
+      x-permission: findings.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: build
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: since
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Time'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regressions'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/findings/{finding_id}/decisions:
+    get:
+      operationId: analyze_failure
+      summary: Inspect recorded probabilistic decisions and supporting evidence.
+      x-permission: decisions.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: finding_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decisions'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/coverage/gaps:
+    get:
+      operationId: identify_coverage_gaps
+      summary: Identify visible requirements without fresh executable coverage.
+      x-permission: trace.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: build
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: environment
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coverage'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/links:
+    post:
+      operationId: link_issue
+      summary: Link an existing Jira defect locally after verifying visibility.
+      x-permission: trace.link
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Link'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/proposals:
+    post:
+      operationId: propose_defect
+      summary: Draft a screened provider action for human review without sending it.
+      x-permission: proposals.write
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Draft'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/proposals/{proposal_id}/review:
+    post:
+      operationId: review_proposal
+      summary: Approve or reject a specific outbound payload as a human.
+      x-permission: proposals.approve
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: proposal_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[1-9][0-9]{0,15}"$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/sources/{source}/issues/{issue_id}/coverage:
+    get:
+      operationId: get_issue_coverage
+      summary: Retrieve coverage for a stable Jira issue ID.
+      x-permission: trace.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: source
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: build
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: environment
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coverage'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/sources/{source}/repositories/{repo_id}/impact:
+    get:
+      operationId: get_change_impact
+      summary: Select affected tests from pinned commits and flag incomplete diffs.
+      x-permission: trace.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: source
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: repo_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: base
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Commit'
+      - name: head
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Commit'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Impact'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/sources/{source}/repositories/{repo_id}/commits/{sha}/coverage:
+    get:
+      operationId: get_commit_coverage
+      summary: Inspect verification for the specified commit.
+      x-permission: trace.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: source
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: repo_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: sha
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Commit'
+      - name: environment
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coverage'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/quality:
+    get:
+      operationId: get_quality_state
+      summary: Explain current or historical verification state and supporting runs.
+      x-permission: quality.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: build
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: environment
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quality'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/risk:
+    get:
+      operationId: get_release_risk
+      summary: Read the deterministic gate separately from advisory estimates.
+      x-permission: quality.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: build
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: environment
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Risk'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/gates:
+    post:
+      operationId: evaluate_gate
+      summary: Evaluate policy over a consistent complete snapshot.
+      x-permission: gates.evaluate
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GateRequest'
+      responses:
+        '200':
+          description: Committed result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gate'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/activity:
+    get:
+      operationId: get_team_activity
+      summary: List quality activity by event without employee rankings.
+      x-permission: activity.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/cases/{case_id}:
+    get:
+      operationId: get_case
+      summary: Inspect a revision and the current case aggregate tag.
+      x-permission: cases.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: case_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CaseId'
+      - name: version
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Version'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseView'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/proposals/{proposal_id}:
+    get:
+      operationId: get_proposal
+      summary: Review outbound content and its dispatch state.
+      x-permission: proposals.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: proposal_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalView'
+          headers:
+            ETag:
+              description: Quoted aggregate sequence
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/workspaces/{workspace_id}/status:
+    get:
+      operationId: get_workspace_status
+      summary: Read the authorized service boundary and replica binding for a registered workspace.
+      x-permission: workspace.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: workspace_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceStatus'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/workspaces/{workspace_id}/pages:
+    get:
+      operationId: hydrate_workspace
+      summary: Fetch one authorized snapshot or delta page at a fixed boundary.
+      x-permission: workspace.sync
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: workspace_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: after
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      - name: base_digest
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Digest'
+      - name: generation
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: scope
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Digest'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      responses:
+        '200':
+          description: Consistent snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspacePage'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{project}/events:
+    get:
+      operationId: stream_events
+      summary: Subscribe to authorized live refresh hints.
+      x-permission: activity.read
+      parameters:
+      - name: project
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/Watermark'
+      responses:
+        '200':
+          description: Observatory feed per asyncapi/ui-sse.yaml
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '410':
+          $ref: '#/components/responses/Error'
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/hooks/jira/{source}:
+    post:
+      operationId: receive_jira
+      summary: Accept jira notifications under the preconfigured source profile.
+      security:
+      - JiraSecret: []
+      - JiraOAuth: []
+      parameters:
+      - name: source
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: X-Atlassian-Webhook-Identifier
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - webhookEvent
+              - issue
+              properties:
+                webhookEvent:
+                  type: string
+                  enum:
+                  - jira:issue_created
+                  - jira:issue_updated
+                  - jira:issue_deleted
+                issue:
+                  type: object
+                  required:
+                  - id
+                  - key
+                  properties:
+                    id:
+                      type: string
+                      pattern: ^[0-9]+$
+                    key:
+                      type: string
+                      minLength: 1
+                matchedWebhookIds:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '202':
+          description: Durable inbox or duplicate
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/hooks/jira-dc/{source}:
+    post:
+      operationId: receive_jira_dc
+      summary: Accept jira_dc notifications under the preconfigured source profile.
+      security:
+      - JiraSecret: []
+      parameters:
+      - name: source
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - webhookEvent
+              - issue
+              properties:
+                webhookEvent:
+                  type: string
+                  enum:
+                  - jira:issue_created
+                  - jira:issue_updated
+                  - jira:issue_deleted
+                issue:
+                  type: object
+                  required:
+                  - id
+                  - key
+                  properties:
+                    id:
+                      type: string
+                      pattern: ^[0-9]+$
+                    key:
+                      type: string
+                      minLength: 1
+                matchedWebhookIds:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '202':
+          description: Durable inbox or duplicate
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+  /v1/hooks/github/{source}:
+    post:
+      operationId: receive_github
+      summary: Accept github notifications under the preconfigured source profile.
+      security:
+      - GitHubSecret: []
+      parameters:
+      - name: source
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: X-GitHub-Delivery
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: X-GitHub-Event
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - installation
+              properties:
+                installation:
+                  type: object
+                  required:
+                  - id
+                  properties:
+                    id:
+                      type: integer
+                      minimum: 1
+                repository:
+                  type: object
+                  required:
+                  - id
+                  - private
+                  properties:
+                    id:
+                      type: integer
+                      minimum: 1
+                    private:
+                      type: boolean
+                    visibility:
+                      type: string
+                      enum:
+                      - public
+                      - private
+                      - internal
+                action:
+                  type: string
+                number:
+                  type: integer
+                  minimum: 1
+                ref:
+                  type: string
+                before:
+                  type: string
+                after:
+                  type: string
+                pull_request:
+                  type: object
+                check_run:
+                  type: object
+              anyOf:
+              - required:
+                - repository
+                - number
+                - action
+                - pull_request
+              - required:
+                - repository
+                - ref
+                - before
+                - after
+              - required:
+                - repository
+                - action
+                - check_run
+              - required:
+                - action
+                properties:
+                  action:
+                    enum:
+                    - created
+                    - deleted
+                    - suspend
+                    - unsuspend
+                    - new_permissions_accepted
+                    - added
+                    - removed
+      responses:
+        '202':
+          description: Durable inbox or duplicate
+        4XX:
+          $ref: '#/components/responses/Error'
+        5XX:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    Principal:
+      type: http
+      scheme: bearer
+    JiraOAuth:
+      type: http
+      scheme: bearer
+    JiraSecret:
+      type: apiKey
+      in: header
+      name: X-Hub-Signature
+      description: HMAC SHA-256 over original bytes
+    GitHubSecret:
+      type: apiKey
+      in: header
+      name: X-Hub-Signature-256
+      description: HMAC SHA-256 over original bytes
+  responses:
+    Error:
+      description: Typed failure. Reuse the same key on retry.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+      headers:
+        Retry-After:
+          description: Seconds for throttling
+          schema:
+            type: integer
+  schemas:
+    Id:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+    Text:
+      type: string
+      minLength: 1
+      maxLength: 512
+    Watermark:
+      type: integer
+      minimum: 0
+      maximum: 9007199254740991
+    Cursor:
+      type: string
+      minLength: 1
+      maxLength: 512
+    Cases:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Revision'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Revision:
+      type: object
+      additionalProperties: false
+      required:
+      - spec
+      - digest
+      - author
+      properties:
+        spec:
+          $ref: '#/components/schemas/Case'
+        digest:
+          $ref: '#/components/schemas/Digest'
+        author:
+          $ref: '#/components/schemas/Id'
+    Case:
+      type: object
+      additionalProperties: false
+      required:
+      - schema
+      - id
+      - version
+      - title
+      - type
+      - priority
+      - traceability
+      - execution
+      - environment
+      - assertions
+      - evidence
+      properties:
+        schema:
+          const: alhazen/v1
+        id:
+          $ref: '#/components/schemas/CaseId'
+        version:
+          $ref: '#/components/schemas/Version'
+        title:
+          $ref: '#/components/schemas/Text'
+        type:
+          $ref: '#/components/schemas/Id'
+        priority:
+          type: string
+          enum:
+          - critical
+          - high
+          - medium
+          - low
+        traceability:
+          $ref: '#/components/schemas/Trace'
+        execution:
+          $ref: '#/components/schemas/Execution'
+        environment:
+          type: object
+          additionalProperties: false
+          required:
+          - profile
+          properties:
+            profile:
+              $ref: '#/components/schemas/Id'
+        assertions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assertion'
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceKind'
+          minItems: 1
+          maxItems: 8
+          uniqueItems: true
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          maxItems: 32
+          uniqueItems: true
+        generated_by:
+          type: object
+          additionalProperties: false
+          required:
+          - agent
+          - model
+          - prompt_digest
+          properties:
+            agent:
+              $ref: '#/components/schemas/Id'
+            model:
+              $ref: '#/components/schemas/Id'
+            prompt_digest:
+              $ref: '#/components/schemas/Digest'
+    CaseId:
+      type: string
+      minLength: 1
+      maxLength: 80
+      pattern: ^TC-[A-Z0-9]+-[0-9]+$
+    Version:
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+    Trace:
+      type: object
+      additionalProperties: false
+      required:
+      - repository
+      - component
+      properties:
+        jira:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+            pattern: ^[A-Z][A-Z0-9_]*-[0-9]+$
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+        repository:
+          $ref: '#/components/schemas/Id'
+        component:
+          $ref: '#/components/schemas/Id'
+        source:
+          $ref: '#/components/schemas/Id'
+        paths:
+          type: array
+          items:
+            $ref: '#/components/schemas/Path'
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+    Path:
+      type: string
+      minLength: 1
+      maxLength: 240
+      pattern: ^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$
+    Execution:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        required:
+        - runner
+        - entrypoint
+        - timeout_ms
+        properties:
+          runner:
+            type: string
+            enum:
+            - script
+            - browser
+            - property
+            - simulation
+            - chaos
+            - mutation
+            - performance
+            - contract
+          entrypoint:
+            $ref: '#/components/schemas/Path'
+          timeout_ms:
+            type: integer
+            minimum: 1
+            maximum: 86400000
+          seed:
+            type: integer
+            minimum: 0
+            maximum: 9007199254740991
+      - type: object
+        additionalProperties: false
+        required:
+        - runner
+        - method
+        - route
+        - timeout_ms
+        properties:
+          runner:
+            type: string
+            enum:
+            - api
+          method:
+            type: string
+            enum:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+          route:
+            type: string
+            minLength: 1
+            maxLength: 256
+            pattern: ^/[a-zA-Z0-9_{}./-]*$
+          timeout_ms:
+            type: integer
+            minimum: 1
+            maximum: 86400000
+          request_fixture:
+            $ref: '#/components/schemas/Path'
+      - type: object
+        additionalProperties: false
+        required:
+        - runner
+        - steps
+        - timeout_ms
+        properties:
+          runner:
+            type: string
+            enum:
+            - manual
+            - exploratory
+          steps:
+            type: array
+            items:
+              $ref: '#/components/schemas/Text'
+            minItems: 1
+            maxItems: 100
+            uniqueItems: true
+          timeout_ms:
+            type: integer
+            minimum: 1
+            maximum: 86400000
+    Assertion:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - actual
+      - operator
+      - expected
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        actual:
+          type: string
+          minLength: 1
+          maxLength: 180
+          pattern: ^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$
+        operator:
+          type: string
+          enum:
+          - equals
+          - not_equals
+          - lt
+          - lte
+          - gt
+          - gte
+        expected:
+          $ref: '#/components/schemas/Scalar'
+    Scalar:
+      oneOf:
+      - type: string
+        minLength: 1
+        maxLength: 2048
+      - type: number
+        minimum: -9007199254740991
+        maximum: 9007199254740991
+      - type: boolean
+      - type: 'null'
+    EvidenceKind:
+      type: string
+      enum:
+      - response_metadata
+      - assertion_results
+      - execution_log
+      - screenshot
+      - trace
+      - recording
+      - observation
+      - report
+    Digest:
+      type: string
+      minLength: 1
+      maxLength: 71
+      pattern: ^blake3:[0-9a-f]{64}$
+    Bool:
+      type: boolean
+    Requirements:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Requirement'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Requirement:
+      type: object
+      additionalProperties: false
+      required:
+      - source
+      - issue_id
+      - key
+      - updated
+      - snapshot
+      - state
+      properties:
+        source:
+          $ref: '#/components/schemas/Id'
+        issue_id:
+          $ref: '#/components/schemas/Id'
+        key:
+          $ref: '#/components/schemas/Id'
+        updated:
+          $ref: '#/components/schemas/Time'
+        snapshot:
+          $ref: '#/components/schemas/Digest'
+        state:
+          type: string
+          enum:
+          - open
+          - resolved
+          - reopened
+          - removed
+          - unknown
+    Time:
+      type: string
+      format: date-time
+      pattern: Z$
+    History:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Run'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Run:
+      type: object
+      additionalProperties: false
+      required:
+      - attempt
+      - state
+      - as_of
+      properties:
+        attempt:
+          $ref: '#/components/schemas/Queued'
+        state:
+          $ref: '#/components/schemas/RunState'
+        result:
+          $ref: '#/components/schemas/Result'
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+    Queued:
+      type: object
+      additionalProperties: false
+      required:
+      - run_id
+      - target
+      - epoch
+      - policy
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Id'
+        target:
+          $ref: '#/components/schemas/Target'
+        epoch:
+          $ref: '#/components/schemas/Epoch'
+        policy:
+          $ref: '#/components/schemas/Digest'
+    Target:
+      type: object
+      additionalProperties: false
+      required:
+      - revision
+      - build
+      - commit
+      - environment
+      properties:
+        revision:
+          $ref: '#/components/schemas/RevisionRef'
+        build:
+          $ref: '#/components/schemas/Id'
+        commit:
+          $ref: '#/components/schemas/Commit'
+        environment:
+          $ref: '#/components/schemas/Id'
+    RevisionRef:
+      type: object
+      additionalProperties: false
+      required:
+      - case_id
+      - version
+      - digest
+      properties:
+        case_id:
+          $ref: '#/components/schemas/CaseId'
+        version:
+          $ref: '#/components/schemas/Version'
+        digest:
+          $ref: '#/components/schemas/Digest'
+    Commit:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: ^([a-f0-9]{40}|[a-f0-9]{64})$
+    Epoch:
+      type: integer
+      minimum: 0
+      maximum: 9007199254740991
+    RunState:
+      type: string
+      enum:
+      - queued
+      - running
+      - completed
+      - cancelled
+      - expired
+    Result:
+      type: object
+      additionalProperties: false
+      required:
+      - run_id
+      - lease_id
+      - exit
+      - outcome
+      - assertions
+      - artifacts
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Id'
+        lease_id:
+          $ref: '#/components/schemas/Id'
+        exit:
+          type: string
+          enum:
+          - normal
+          - error
+          - blocked
+        outcome:
+          $ref: '#/components/schemas/Outcome'
+        assertions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+    Outcome:
+      type: string
+      enum:
+      - passed
+      - failed
+      - inconclusive
+      - blocked
+    Receipt:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - seq
+      properties:
+        event_id:
+          $ref: '#/components/schemas/Id'
+        seq:
+          $ref: '#/components/schemas/Seq'
+    Seq:
+      type: integer
+      minimum: 1
+      maximum: 9007199254740991
+    Reason:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          $ref: '#/components/schemas/Id'
+    Claim:
+      type: object
+      additionalProperties: false
+      required:
+      - assignment
+      properties:
+        assignment:
+          $ref: '#/components/schemas/Id'
+    Lease:
+      type: object
+      additionalProperties: false
+      required:
+      - run_id
+      - lease_id
+      - runner
+      - expires_at
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Id'
+        lease_id:
+          $ref: '#/components/schemas/Id'
+        runner:
+          $ref: '#/components/schemas/Id'
+        expires_at:
+          $ref: '#/components/schemas/Time'
+    Fence:
+      type: object
+      additionalProperties: false
+      required:
+      - lease_id
+      properties:
+        lease_id:
+          $ref: '#/components/schemas/Id'
+    Sample:
+      type: object
+      additionalProperties: false
+      required:
+      - lease_id
+      - assertion_id
+      - actual
+      properties:
+        lease_id:
+          $ref: '#/components/schemas/Id'
+        assertion_id:
+          $ref: '#/components/schemas/Id'
+        actual:
+          $ref: '#/components/schemas/Scalar'
+    Observation:
+      type: object
+      additionalProperties: false
+      required:
+      - run_id
+      - lease_id
+      - assertion_id
+      - actual
+      - passed
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Id'
+        lease_id:
+          $ref: '#/components/schemas/Id'
+        assertion_id:
+          $ref: '#/components/schemas/Id'
+        actual:
+          $ref: '#/components/schemas/Scalar'
+        passed:
+          $ref: '#/components/schemas/Bool'
+    Assertions:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Observation'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Staged:
+      type: object
+      additionalProperties: false
+      required:
+      - lease_id
+      - object_id
+      - digest
+      - kind
+      - bytes
+      properties:
+        lease_id:
+          $ref: '#/components/schemas/Id'
+        object_id:
+          $ref: '#/components/schemas/Id'
+        digest:
+          $ref: '#/components/schemas/Digest'
+        kind:
+          $ref: '#/components/schemas/EvidenceKind'
+        bytes:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    Artifact:
+      type: object
+      additionalProperties: false
+      required:
+      - run_id
+      - lease_id
+      - artifact_id
+      - digest
+      - bytes
+      - kind
+      - classification
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Id'
+        lease_id:
+          $ref: '#/components/schemas/Id'
+        artifact_id:
+          $ref: '#/components/schemas/Id'
+        digest:
+          $ref: '#/components/schemas/Digest'
+        bytes:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        kind:
+          $ref: '#/components/schemas/EvidenceKind'
+        classification:
+          type: string
+          enum:
+          - public
+          - internal
+          - restricted
+    Artifacts:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Artifact'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Finish:
+      type: object
+      additionalProperties: false
+      required:
+      - lease_id
+      - exit
+      properties:
+        lease_id:
+          $ref: '#/components/schemas/Id'
+        exit:
+          type: string
+          enum:
+          - normal
+          - error
+          - blocked
+    Regressions:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Regression'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Regression:
+      type: object
+      additionalProperties: false
+      required:
+      - finding_id
+      - baseline_run
+      - failed_run
+      properties:
+        finding_id:
+          $ref: '#/components/schemas/Id'
+        baseline_run:
+          $ref: '#/components/schemas/Id'
+        failed_run:
+          $ref: '#/components/schemas/Id'
+    Decisions:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Decision'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Decision:
+      type: object
+      additionalProperties: false
+      required:
+      - decision_id
+      - subject
+      - function
+      - model_version
+      - inputs
+      - question
+      - output
+      - confidence
+      - abstained
+      - evidence
+      properties:
+        decision_id:
+          $ref: '#/components/schemas/Id'
+        subject:
+          $ref: '#/components/schemas/Id'
+        function:
+          type: string
+          enum:
+          - failure_classify
+          - regression_relevance
+          - duplicate_likelihood
+          - coverage_assess
+          - test_priority
+          - evidence_quality
+          - flakiness_classify
+          - assertion_strength
+        model_version:
+          $ref: '#/components/schemas/Id'
+        inputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Digest'
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+        question:
+          $ref: '#/components/schemas/Text'
+        output:
+          $ref: '#/components/schemas/Id'
+        confidence:
+          $ref: '#/components/schemas/Probability'
+        abstained:
+          $ref: '#/components/schemas/Bool'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+    Probability:
+      type: number
+      minimum: 0
+      maximum: 1
+    Coverage:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gap'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Gap:
+      type: object
+      additionalProperties: false
+      required:
+      - source
+      - issue_id
+      - cases
+      - status
+      properties:
+        source:
+          $ref: '#/components/schemas/Id'
+        issue_id:
+          $ref: '#/components/schemas/Id'
+        cases:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseId'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        status:
+          type: string
+          enum:
+          - verified
+          - stale
+          - missing
+          - manual_only
+          - failing
+          - unknown
+    Link:
+      type: object
+      additionalProperties: false
+      required:
+      - finding_id
+      - source
+      - issue_id
+      properties:
+        finding_id:
+          $ref: '#/components/schemas/Id'
+        source:
+          $ref: '#/components/schemas/Id'
+        issue_id:
+          $ref: '#/components/schemas/Id'
+    Draft:
+      type: object
+      additionalProperties: false
+      required:
+      - finding_id
+      - source
+      - action
+      - target
+      - precondition
+      - summary
+      properties:
+        finding_id:
+          $ref: '#/components/schemas/Id'
+        source:
+          $ref: '#/components/schemas/Id'
+        action:
+          type: string
+          enum:
+          - jira.create
+          - jira.comment
+          - jira.transition
+          - github.check
+        target:
+          $ref: '#/components/schemas/Id'
+        precondition:
+          $ref: '#/components/schemas/Digest'
+        summary:
+          $ref: '#/components/schemas/Text'
+    Proposal:
+      type: object
+      additionalProperties: false
+      required:
+      - proposal_id
+      - draft
+      - digest
+      - author
+      properties:
+        proposal_id:
+          $ref: '#/components/schemas/Id'
+        draft:
+          $ref: '#/components/schemas/Draft'
+        digest:
+          $ref: '#/components/schemas/Digest'
+        author:
+          $ref: '#/components/schemas/Id'
+    Review:
+      type: object
+      additionalProperties: false
+      required:
+      - proposal_id
+      - digest
+      - decision
+      properties:
+        proposal_id:
+          $ref: '#/components/schemas/Id'
+        digest:
+          $ref: '#/components/schemas/Digest'
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+    Impact:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseId'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Quality:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Row'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    Row:
+      type: object
+      additionalProperties: false
+      required:
+      - revision
+      - state
+      - epoch
+      - reasons
+      properties:
+        revision:
+          $ref: '#/components/schemas/RevisionRef'
+        state:
+          $ref: '#/components/schemas/QualityState'
+        run_id:
+          $ref: '#/components/schemas/Id'
+        epoch:
+          $ref: '#/components/schemas/Epoch'
+        cause_event:
+          $ref: '#/components/schemas/Id'
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+    QualityState:
+      type: string
+      enum:
+      - verified
+      - falsified
+      - stale
+      - inconclusive
+      - untested
+      - executing
+      - blocked
+    Risk:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - advice
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        gate:
+          $ref: '#/components/schemas/Gate'
+        advice:
+          type: array
+          items:
+            $ref: '#/components/schemas/Decision'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+    Gate:
+      type: object
+      additionalProperties: false
+      required:
+      - target
+      - decision
+      - reasons
+      - run_ids
+      properties:
+        target:
+          $ref: '#/components/schemas/GateRequest'
+        decision:
+          type: string
+          enum:
+          - allow
+          - deny
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        run_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          maxItems: 10000
+          uniqueItems: true
+    GateRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - build
+      - environment
+      - as_of
+      - policy
+      properties:
+        build:
+          $ref: '#/components/schemas/Id'
+        environment:
+          $ref: '#/components/schemas/Id'
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        policy:
+          $ref: '#/components/schemas/Digest'
+    Activity:
+      type: object
+      additionalProperties: false
+      required:
+      - as_of
+      - items
+      - complete
+      properties:
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityItem'
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+        complete:
+          $ref: '#/components/schemas/Bool'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    ActivityItem:
+      type: object
+      additionalProperties: false
+      required:
+      - seq
+      - event
+      - at
+      - subject
+      properties:
+        seq:
+          $ref: '#/components/schemas/Seq'
+        event:
+          $ref: '#/components/schemas/EventName'
+        at:
+          $ref: '#/components/schemas/Time'
+        subject:
+          $ref: '#/components/schemas/Id'
+    EventName:
+      type: string
+      enum:
+      - test.case.created
+      - test.case.revised
+      - test.case.validated
+      - test.case.approved
+      - test.run.queued
+      - test.run.started
+      - test.run.heartbeat
+      - test.assertion.observed
+      - test.artifact.recorded
+      - test.run.completed
+      - test.run.cancelled
+      - test.run.expired
+      - finding.detected
+      - finding.classified
+      - regression.detected
+      - decision.recorded
+      - defect.linked
+      - requirement.changed
+      - change.observed
+      - coverage.invalidated
+      - source.health.changed
+      - quality.gate.evaluated
+      - proposal.drafted
+      - proposal.reviewed
+      - proposal.superseded
+      - proposal.dispatched
+      - proposal.confirmed
+    CaseView:
+      type: object
+      additionalProperties: false
+      required:
+      - revision
+      - state
+      - as_of
+      properties:
+        revision:
+          $ref: '#/components/schemas/Revision'
+        state:
+          $ref: '#/components/schemas/RevisionState'
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+    RevisionState:
+      type: string
+      enum:
+      - draft
+      - validated
+      - approved
+    ProposalView:
+      type: object
+      additionalProperties: false
+      required:
+      - proposal
+      - state
+      - as_of
+      properties:
+        proposal:
+          $ref: '#/components/schemas/Proposal'
+        state:
+          $ref: '#/components/schemas/ProposalState'
+        as_of:
+          $ref: '#/components/schemas/Watermark'
+    ProposalState:
+      type: string
+      enum:
+      - draft
+      - approved
+      - uncertain
+      - confirmed
+      - superseded
+      - rejected
+    WorkspaceStatus:
+      type: object
+      additionalProperties: false
+      required:
+      - binding
+      - head
+      - format
+      - cache_until
+      properties:
+        binding:
+          $ref: '#/components/schemas/WorkspaceBinding'
+        head:
+          $ref: '#/components/schemas/Watermark'
+        format:
+          const: alhazen/workspace/v1
+        cache_until:
+          $ref: '#/components/schemas/Time'
+    WorkspaceBinding:
+      type: object
+      additionalProperties: false
+      required:
+      - organization
+      - project
+      - principal
+      - workspace_id
+      - generation
+      - scope
+      properties:
+        organization:
+          $ref: '#/components/schemas/Id'
+        project:
+          $ref: '#/components/schemas/Id'
+        principal:
+          $ref: '#/components/schemas/Id'
+        workspace_id:
+          $ref: '#/components/schemas/Id'
+        generation:
+          $ref: '#/components/schemas/Id'
+        scope:
+          $ref: '#/components/schemas/Digest'
+    WorkspacePage:
+      type: object
+      additionalProperties: false
+      required:
+      - format
+      - binding
+      - base
+      - through
+      - page
+      - changes
+      - image_digest
+      - cache_until
+      properties:
+        format:
+          const: alhazen/workspace/v1
+        binding:
+          $ref: '#/components/schemas/WorkspaceBinding'
+        base:
+          oneOf:
+          - type: 'null'
+          - type: object
+            additionalProperties: false
+            required:
+            - after
+            - base_digest
+            properties:
+              after:
+                $ref: '#/components/schemas/Watermark'
+              base_digest:
+                $ref: '#/components/schemas/Digest'
+        through:
+          $ref: '#/components/schemas/Watermark'
+        page:
+          $ref: '#/components/schemas/Seq'
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkspaceChange'
+          maxItems: 100
+        image_digest:
+          $ref: '#/components/schemas/Digest'
+        cache_until:
+          $ref: '#/components/schemas/Time'
+        next_cursor:
+          $ref: '#/components/schemas/Cursor'
+    WorkspaceChange:
+      oneOf:
+      - type: object
+        properties:
+          op:
+            const: put
+          key:
+            $ref: '#/components/schemas/Id'
+          kind:
+            const: case
+          etag:
+            $ref: '#/components/schemas/Seq'
+          value:
+            $ref: '#/components/schemas/CaseView'
+        required:
+        - op
+        - key
+        - kind
+        - etag
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          op:
+            const: put
+          key:
+            $ref: '#/components/schemas/Id'
+          kind:
+            const: run
+          etag:
+            $ref: '#/components/schemas/Seq'
+          value:
+            $ref: '#/components/schemas/Run'
+        required:
+        - op
+        - key
+        - kind
+        - etag
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          op:
+            const: put
+          key:
+            $ref: '#/components/schemas/Id'
+          kind:
+            const: requirement
+          etag:
+            $ref: '#/components/schemas/Seq'
+          value:
+            $ref: '#/components/schemas/Requirement'
+        required:
+        - op
+        - key
+        - kind
+        - etag
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          op:
+            const: put
+          key:
+            $ref: '#/components/schemas/Id'
+          kind:
+            const: quality
+          etag:
+            $ref: '#/components/schemas/Seq'
+          value:
+            $ref: '#/components/schemas/WorkspaceQuality'
+        required:
+        - op
+        - key
+        - kind
+        - etag
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          op:
+            const: put
+          key:
+            $ref: '#/components/schemas/Id'
+          kind:
+            const: artifact
+          etag:
+            $ref: '#/components/schemas/Seq'
+          value:
+            $ref: '#/components/schemas/WorkspaceArtifact'
+        required:
+        - op
+        - key
+        - kind
+        - etag
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          op:
+            const: put
+          key:
+            $ref: '#/components/schemas/Id'
+          kind:
+            const: source
+          etag:
+            $ref: '#/components/schemas/Seq'
+          value:
+            $ref: '#/components/schemas/SourceHealth'
+        required:
+        - op
+        - key
+        - kind
+        - etag
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          op:
+            const: remove
+          key:
+            $ref: '#/components/schemas/Id'
+          kind:
+            enum:
+            - case
+            - run
+            - requirement
+            - quality
+            - artifact
+            - source
+        required:
+        - op
+        - key
+        - kind
+        additionalProperties: false
+    WorkspaceQuality:
+      type: object
+      additionalProperties: false
+      required:
+      - build
+      - environment
+      - row
+      properties:
+        build:
+          $ref: '#/components/schemas/Id'
+        environment:
+          $ref: '#/components/schemas/Id'
+        row:
+          $ref: '#/components/schemas/Row'
+    WorkspaceArtifact:
+      type: object
+      additionalProperties: false
+      required:
+      - run_id
+      - artifact_id
+      - digest
+      - bytes
+      - kind
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Id'
+        artifact_id:
+          $ref: '#/components/schemas/Id'
+        digest:
+          $ref: '#/components/schemas/Digest'
+        bytes:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        kind:
+          $ref: '#/components/schemas/EvidenceKind'
+    SourceHealth:
+      type: object
+      additionalProperties: false
+      required:
+      - source
+      - state
+      properties:
+        source:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          enum:
+          - current
+          - partial
+          - denied
+          - unavailable
+        watermark:
+          $ref: '#/components/schemas/Time'
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - correlation_id
+      - retryable
+      properties:
+        code:
+          type: string
+          enum:
+          - invalid
+          - unauthorized
+          - forbidden
+          - missing
+          - conflict
+          - precondition
+          - invalid_evidence
+          - denied
+          - expired
+          - limited
+          - unavailable
+        message:
+          $ref: '#/components/schemas/Text'
+        correlation_id:
+          $ref: '#/components/schemas/Id'
+        retryable:
+          $ref: '#/components/schemas/Bool'

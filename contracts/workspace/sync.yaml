@@ -1,0 +1,18 @@
+version: alhazen/workspace/v1
+authority: organization
+local_store: sqlite_wal
+remote_store: postgresql
+binding: [organization, project, principal, workspace_id, generation, scope]
+hydration:
+  rows: {case: CaseView, run: Run, requirement: Requirement, quality: WorkspaceQuality, artifact: WorkspaceArtifact, source: SourceHealth}
+  page_limit: 100
+  install: [fixed_boundary, expected_binding, ordered_pages, base_match, digest_match, grant_current, atomic_swap]
+  reset_on: [expired_cursor, incompatible_schema, generation_changed, scope_changed, digest_mismatch]
+dehydration:
+  # Offline command format reuses the ordinary service operations.
+  journal: [create_case, propose_revision, propose_defect]
+  online_only: [approve_revision, review_proposal, evaluate_gate, schedule_run, start_run, heartbeat_run, observe_assertion, complete_run, attach_evidence, cancel_run, link_issue, validate_case]
+  states: [pending, sending, conflict, quarantined, acknowledged]
+  evict_requires: [matching_receipts, no_local_only_work, no_active_lease]
+  retry_identity: [organization, project, principal, operation, idempotency_key]
+  conflict_status: [409, 412]

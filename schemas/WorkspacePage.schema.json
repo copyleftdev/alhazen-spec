@@ -1,0 +1,1069 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/WorkspacePage",
+  "$defs": {
+    "WorkspacePage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "binding",
+        "base",
+        "through",
+        "page",
+        "changes",
+        "image_digest",
+        "cache_until"
+      ],
+      "properties": {
+        "format": {
+          "const": "alhazen/workspace/v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/WorkspaceBinding"
+        },
+        "base": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "after",
+                "base_digest"
+              ],
+              "properties": {
+                "after": {
+                  "$ref": "#/$defs/Watermark"
+                },
+                "base_digest": {
+                  "$ref": "#/$defs/Digest"
+                }
+              }
+            }
+          ]
+        },
+        "through": {
+          "$ref": "#/$defs/Watermark"
+        },
+        "page": {
+          "$ref": "#/$defs/Seq"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorkspaceChange"
+          },
+          "maxItems": 100
+        },
+        "image_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "cache_until": {
+          "$ref": "#/$defs/Time"
+        },
+        "next_cursor": {
+          "$ref": "#/$defs/Cursor"
+        }
+      }
+    },
+    "WorkspaceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization",
+        "project",
+        "principal",
+        "workspace_id",
+        "generation",
+        "scope"
+      ],
+      "properties": {
+        "organization": {
+          "$ref": "#/$defs/Id"
+        },
+        "project": {
+          "$ref": "#/$defs/Id"
+        },
+        "principal": {
+          "$ref": "#/$defs/Id"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "generation": {
+          "$ref": "#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "Digest": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 71,
+      "pattern": "^blake3:[0-9a-f]{64}$"
+    },
+    "Watermark": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "WorkspaceChange": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "put"
+            },
+            "key": {
+              "$ref": "#/$defs/Id"
+            },
+            "kind": {
+              "const": "case"
+            },
+            "etag": {
+              "$ref": "#/$defs/Seq"
+            },
+            "value": {
+              "$ref": "#/$defs/CaseView"
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "kind",
+            "etag",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "put"
+            },
+            "key": {
+              "$ref": "#/$defs/Id"
+            },
+            "kind": {
+              "const": "run"
+            },
+            "etag": {
+              "$ref": "#/$defs/Seq"
+            },
+            "value": {
+              "$ref": "#/$defs/Run"
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "kind",
+            "etag",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "put"
+            },
+            "key": {
+              "$ref": "#/$defs/Id"
+            },
+            "kind": {
+              "const": "requirement"
+            },
+            "etag": {
+              "$ref": "#/$defs/Seq"
+            },
+            "value": {
+              "$ref": "#/$defs/Requirement"
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "kind",
+            "etag",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "put"
+            },
+            "key": {
+              "$ref": "#/$defs/Id"
+            },
+            "kind": {
+              "const": "quality"
+            },
+            "etag": {
+              "$ref": "#/$defs/Seq"
+            },
+            "value": {
+              "$ref": "#/$defs/WorkspaceQuality"
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "kind",
+            "etag",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "put"
+            },
+            "key": {
+              "$ref": "#/$defs/Id"
+            },
+            "kind": {
+              "const": "artifact"
+            },
+            "etag": {
+              "$ref": "#/$defs/Seq"
+            },
+            "value": {
+              "$ref": "#/$defs/WorkspaceArtifact"
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "kind",
+            "etag",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "put"
+            },
+            "key": {
+              "$ref": "#/$defs/Id"
+            },
+            "kind": {
+              "const": "source"
+            },
+            "etag": {
+              "$ref": "#/$defs/Seq"
+            },
+            "value": {
+              "$ref": "#/$defs/SourceHealth"
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "kind",
+            "etag",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "remove"
+            },
+            "key": {
+              "$ref": "#/$defs/Id"
+            },
+            "kind": {
+              "enum": [
+                "case",
+                "run",
+                "requirement",
+                "quality",
+                "artifact",
+                "source"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CaseView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "state",
+        "as_of"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "state": {
+          "$ref": "#/$defs/RevisionState"
+        },
+        "as_of": {
+          "$ref": "#/$defs/Watermark"
+        }
+      }
+    },
+    "Revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec",
+        "digest",
+        "author"
+      ],
+      "properties": {
+        "spec": {
+          "$ref": "#/$defs/Case"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "author": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "title",
+        "type",
+        "priority",
+        "traceability",
+        "execution",
+        "environment",
+        "assertions",
+        "evidence"
+      ],
+      "properties": {
+        "schema": {
+          "const": "alhazen/v1"
+        },
+        "id": {
+          "$ref": "#/$defs/CaseId"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        },
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "type": {
+          "$ref": "#/$defs/Id"
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "traceability": {
+          "$ref": "#/$defs/Trace"
+        },
+        "execution": {
+          "$ref": "#/$defs/Execution"
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceKind"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "generated_by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "agent",
+            "model",
+            "prompt_digest"
+          ],
+          "properties": {
+            "agent": {
+              "$ref": "#/$defs/Id"
+            },
+            "model": {
+              "$ref": "#/$defs/Id"
+            },
+            "prompt_digest": {
+              "$ref": "#/$defs/Digest"
+            }
+          }
+        }
+      }
+    },
+    "CaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^TC-[A-Z0-9]+-[0-9]+$"
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "Trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "component"
+      ],
+      "properties": {
+        "jira": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "repository": {
+          "$ref": "#/$defs/Id"
+        },
+        "component": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Path"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+    },
+    "Execution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "entrypoint",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "script",
+                "browser",
+                "property",
+                "simulation",
+                "chaos",
+                "mutation",
+                "performance",
+                "contract"
+              ]
+            },
+            "entrypoint": {
+              "$ref": "#/$defs/Path"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "method",
+            "route",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "api"
+              ]
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ]
+            },
+            "route": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^/[a-zA-Z0-9_{}./-]*$"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "request_fixture": {
+              "$ref": "#/$defs/Path"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runner",
+            "steps",
+            "timeout_ms"
+          ],
+          "properties": {
+            "runner": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "exploratory"
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Text"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            }
+          }
+        }
+      ]
+    },
+    "Assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "actual",
+        "operator",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "actual": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "lt",
+            "lte",
+            "gt",
+            "gte"
+          ]
+        },
+        "expected": {
+          "$ref": "#/$defs/Scalar"
+        }
+      }
+    },
+    "Scalar": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        {
+          "type": "number",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "EvidenceKind": {
+      "type": "string",
+      "enum": [
+        "response_metadata",
+        "assertion_results",
+        "execution_log",
+        "screenshot",
+        "trace",
+        "recording",
+        "observation",
+        "report"
+      ]
+    },
+    "RevisionState": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "validated",
+        "approved"
+      ]
+    },
+    "Run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt",
+        "state",
+        "as_of"
+      ],
+      "properties": {
+        "attempt": {
+          "$ref": "#/$defs/Queued"
+        },
+        "state": {
+          "$ref": "#/$defs/RunState"
+        },
+        "result": {
+          "$ref": "#/$defs/Result"
+        },
+        "as_of": {
+          "$ref": "#/$defs/Watermark"
+        }
+      }
+    },
+    "Queued": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "target",
+        "epoch",
+        "policy"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "epoch": {
+          "$ref": "#/$defs/Epoch"
+        },
+        "policy": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "build",
+        "commit",
+        "environment"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/RevisionRef"
+        },
+        "build": {
+          "$ref": "#/$defs/Id"
+        },
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "environment": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "RevisionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "case_id": {
+          "$ref": "#/$defs/CaseId"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Commit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "Epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "RunState": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "lease_id",
+        "exit",
+        "outcome",
+        "assertions",
+        "artifacts"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "exit": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "error",
+            "blocked"
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "inconclusive",
+        "blocked"
+      ]
+    },
+    "Requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "issue_id",
+        "key",
+        "updated",
+        "snapshot",
+        "state"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "issue_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "key": {
+          "$ref": "#/$defs/Id"
+        },
+        "updated": {
+          "$ref": "#/$defs/Time"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Digest"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "open",
+            "resolved",
+            "reopened",
+            "removed",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "WorkspaceQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "environment",
+        "row"
+      ],
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/Id"
+        },
+        "environment": {
+          "$ref": "#/$defs/Id"
+        },
+        "row": {
+          "$ref": "#/$defs/Row"
+        }
+      }
+    },
+    "Row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "state",
+        "epoch",
+        "reasons"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/RevisionRef"
+        },
+        "state": {
+          "$ref": "#/$defs/QualityState"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "$ref": "#/$defs/Epoch"
+        },
+        "cause_event": {
+          "$ref": "#/$defs/Id"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    },
+    "QualityState": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "falsified",
+        "stale",
+        "inconclusive",
+        "untested",
+        "executing",
+        "blocked"
+      ]
+    },
+    "WorkspaceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "artifact_id",
+        "digest",
+        "bytes",
+        "kind"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind"
+        }
+      }
+    },
+    "SourceHealth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "state"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "current",
+            "partial",
+            "denied",
+            "unavailable"
+          ]
+        },
+        "watermark": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "Cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  }
+}

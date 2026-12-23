@@ -1,0 +1,28 @@
+format: alhazen/dst/v1
+organization: LAB
+project: DEMO
+generation: first
+principals: {laptop: ada, ci-agent: robot}
+runner: ci
+sources: [jira, dc, github, ghes]
+build: B1
+environment: staging
+seeds: 128
+history: examples/histories/verification.jsonl
+expected: examples/histories/expected.yaml
+draft: templates/api.yaml
+providers: examples/dst/http.yaml
+required:
+  - partial_restart
+  - partition
+  - lost_ack
+  - replay_receipt
+  - conflict
+  - source_denied
+  - verified_but_denied
+  - throttled
+  - stale_completion
+  - expired_lease
+  - revoked
+  - rehydrated
+  - blocked_eviction

@@ -1,0 +1,23 @@
+schema: alhazen/v1
+id: TC-DEMO-0001
+version: 1
+title: Health endpoint answers on the selected build
+type: integration
+priority: medium
+traceability:
+  repository: demo
+  component: health
+execution:
+  runner: api
+  method: GET
+  route: /health
+  timeout_ms: 5000
+environment:
+  profile: staging
+assertions:
+  - id: healthy
+    actual: response.status
+    operator: equals
+    expected: 200
+evidence: [response_metadata, assertion_results]
+tags: [smoke]

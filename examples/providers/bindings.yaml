@@ -1,0 +1,22 @@
+valid:
+  - &base {project: DEMO, source: public-git, profile: github, origin: 'https://api.github.com', tenant: public, resources: ['7'], access: anonymous_read, visibility: public, webhook: disabled, publish: false}
+  - &gh {<<: *base, source: git, access: github_app, tenant: '40', credential_ref: app-key, visibility: restricted, webhook: GitHubSecret, webhook_secret_ref: hook-key, publish: true}
+  - &ghes {<<: *gh, profile: ghes, source: internal-git, origin: 'https://git.example.org', publish: false}
+  - {<<: *base, profile: ghes, source: public-ghes, origin: 'https://git.example.org'}
+  - &jira {<<: *base, profile: jira, source: cloud, origin: 'https://api.atlassian.com', tenant: site-2, access: oauth_3lo, credential_ref: user-grant, visibility: restricted, webhook: JiraOAuth, webhook_secret_ref: app-secret}
+  - {<<: *base, profile: jira, source: public-jira, origin: 'https://demo.atlassian.net'}
+  - &dc {<<: *jira, profile: dc, source: internal-jira, origin: 'https://issues.example.org/jira', access: pat, credential_ref: dc-token, webhook: JiraSecret}
+  - {<<: *base, profile: dc, source: public-dc, origin: 'https://issues.example.org/jira'}
+invalid:
+  - {<<: *base, visibility: restricted}
+  - {<<: *base, publish: true}
+  - {<<: *base, credential_ref: overgrant}
+  - {<<: *gh, origin: 'https://wrong.example.org'}
+  - {<<: *gh, webhook: JiraSecret}
+  - {<<: *ghes, publish: true}
+  - {<<: *jira, origin: 'https://site.atlassian.net'}
+  - {<<: *dc, webhook: JiraOAuth}
+  - {<<: *dc, publish: true}
+  - {<<: *dc, access: oauth_3lo}
+  - {<<: *gh, access: pat}
+  - {<<: *gh, token: inline-secret}

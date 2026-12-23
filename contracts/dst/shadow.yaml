@@ -1,0 +1,9 @@
+version: alhazen/shadow/v1
+seed: 0
+days: 365
+# Delay models waiting for review, with no release side effects.
+min_wait_ms: 60000
+max_wait_ms: 900000
+environment: staging
+reference: refs/heads/main
+conditional_unavailable_percent: 1

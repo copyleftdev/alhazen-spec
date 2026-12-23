@@ -1,0 +1,10 @@
+# target fields assumed fixed unless overridden
+- {states: [verified, verified], deny: []}
+- {states: [], deny: [empty_scope]}
+- {states: [verified], hosted: false, deny: [offline]}
+- {states: [verified, null], deny: [missing_proof]}
+- {states: [verified], current: false, deny: [stale_snapshot]}
+- {states: [verified], policy: false, deny: [policy_changed]}
+- {states: [verified], coverage: false, deny: [uncovered_requirement]}
+- {states: [verified], complete: false, deny: [incomplete_source]}
+- {states: [stale], complete: false, deny: [incomplete_source, missing_proof]}

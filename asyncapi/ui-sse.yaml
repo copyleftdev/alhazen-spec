@@ -1,0 +1,34 @@
+asyncapi: 3.0.0
+info:
+  title: ALHAZEN observatory
+  version: 0.1.0
+  description: Server SSE. id = seq, event = quality.refresh, data = Feed JSON. Resume via Last-Event-ID. Reset
+    discards live pages. Authorization can produce sparse sequences.
+defaultContentType: application/json
+channels:
+  observatory:
+    address: /v1/projects/{project}/events
+    parameters:
+      project:
+        description: Project ID
+    messages:
+      quality.refresh:
+        name: quality.refresh
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Feed
+operations:
+  send_observatory:
+    action: send
+    channel:
+      $ref: '#/channels/observatory'
+servers:
+  api:
+    host: alhazen.example.org
+    protocol: https
+    security:
+    - $ref: '#/components/securitySchemes/Principal'
+components:
+  securitySchemes:
+    Principal:
+      type: http
+      scheme: bearer

@@ -1,0 +1,32 @@
+# Scripted request / response pairs. All identifiers, repositories and issues are synthetic.
+jira:
+  operation: searchAndReconsileIssuesUsingJqlPost
+  method: POST
+  path: /ex/jira/site-2/rest/api/3/search/jql
+  steps:
+    - {request: &jql {jql: project = DEMO, maxResults: 1}, status: 429, retry: 2, response: {}}
+    - {request: *jql, status: 200, response: {issues: [{id: '101', key: DEMO-1}], nextPageToken: p2, isLast: false}}
+    - {request: {<<: *jql, nextPageToken: p2}, status: 200, response: {issues: [{id: '102', key: DEMO-2}], isLast: true}}
+dc:
+  operation: searchUsingSearchRequest
+  method: POST
+  path: /jira/rest/api/2/search
+  steps:
+    - {request: {jql: project = DEMO, startAt: 0, maxResults: 1}, status: 200, response: {startAt: 0, total: 2, issues: [{id: '101', key: DEMO-1}]}}
+    - {request: {jql: project = DEMO, startAt: 1, maxResults: 1}, status: 200, response: {startAt: 1, total: 2, issues: [{id: '103', key: DEMO-3}]}}
+github:
+  operation: pulls/get
+  method: GET
+  path: /repos/demo/api-core/pulls/18
+  version: '2026-03-10'
+  steps:
+    - {request: null, status: 200, response: {number: 18, base: {sha: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}, head: {sha: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}, changed_files: 1}}
+ghes:
+  operation: pulls/get
+  method: GET
+  path: /api/v3/repos/demo/api-core/pulls/18
+  version: '2022-11-28'
+  steps:
+    - {request: null, status: 200, response: {number: 18, base: {sha: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}, head: {sha: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}, changed_files: 1}}
+    - {request: null, status: 403, response: {message: Access denied}}
+    - {request: null, status: 200, response: {number: 18, base: {sha: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}, head: {sha: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}, changed_files: 1}}

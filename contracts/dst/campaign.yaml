@@ -1,0 +1,72 @@
+# Synthetic stress assumptions. All ranges inclusive. No claim of production calibration.
+version: alhazen/soak/v1
+days: 30
+seeds: 12
+organizations: 2
+project: DEMO
+lanes: [3, 6]
+runners: [2, 4]
+devices: [laptop, agent, ci]
+changes_per_day: [6, 14]
+edits_per_day: [4, 12]
+incidents_per_day: [1, 4]
+incident_minutes: [5, 150]
+incident_domains: [provider, database, runners, objects, clients]
+runner_skew_seconds: [-90, 90]
+runtime_seconds: [10, 210]
+lease_seconds: 90
+heartbeat_seconds: 30
+run_timeout_seconds: 300
+evidence_lifetime_hours: 12
+reconcile_minutes: 60
+source_max_age_minutes: 90
+gate_interval_minutes: 30
+retry_cap_seconds: 300
+drain_hours: 8
+max_events: 2000000
+probability_percent:
+  burst: 25
+  lost_hook: 15
+  duplicate_hook: 30
+  delayed_hook: 25
+  bad_build: 15
+  runner_crash: 6
+  assertion_missing: 2
+  corrupted_artifact: 3
+  lost_reply: 25
+  completion_at_deadline: 4
+  duplicate_completion: 12
+  provider_throttle: 8
+  preflight_unavailable: 3
+require_campaign:
+  - overlapped_incident
+  - lost_hook
+  - duplicate_hook
+  - reordered_hook
+  - missed_update_repaired
+  - throttled
+  - evidence_expired
+  - stale_completion
+  - duplicate_completion
+  - rejected_late_result
+  - clock_disagreement
+  - exact_deadline
+  - corrupted_artifact
+  - missing_assertion
+  - failure
+  - allow
+  - deny
+  - ambiguous_reply
+  - replayed_receipt
+  - edit_conflict
+  - offline_edit
+  - blind_candidate
+  - read_unavailable
+  - revision_mismatch
+mutants:
+  revive_lease: LiveLease
+  trust_artifact: EvidenceBeforePass
+  ignore_change: CurrentEpoch
+  repeat_write: OneCommit
+  rewind_source: MonotoneSource
+  trust_cache: PinnedRead

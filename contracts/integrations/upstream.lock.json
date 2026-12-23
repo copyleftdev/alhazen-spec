@@ -1,0 +1,1797 @@
+{
+  "dc": {
+    "operations": {
+      "getIssue": {
+        "method": "GET",
+        "path": "/api/2/issue/{issueIdOrKey}",
+        "query": [
+          "expand",
+          "fields",
+          "properties",
+          "updateHistory"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [
+          [
+            "READ"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "changelog",
+              "editmeta",
+              "fields",
+              "fieldsToInclude",
+              "id",
+              "key",
+              "names",
+              "operations",
+              "properties",
+              "renderedFields",
+              "schema",
+              "self",
+              "transitionBeans",
+              "transitions",
+              "versionedRepresentations"
+            ],
+            "required": [],
+            "type": "#/components/schemas/IssueBean"
+          }
+        }
+      },
+      "searchUsingSearchRequest": {
+        "method": "POST",
+        "path": "/api/2/search",
+        "query": [],
+        "request": {
+          "fields": [
+            "expand",
+            "fields",
+            "jql",
+            "maxResults",
+            "startAt",
+            "validateQuery"
+          ],
+          "required": [],
+          "type": "#/components/schemas/SearchRequestBean"
+        },
+        "scopes": [
+          [
+            "READ"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "expand",
+              "issues",
+              "maxResultWindow",
+              "maxResults",
+              "names",
+              "schema",
+              "startAt",
+              "total",
+              "warningMessages"
+            ],
+            "required": [],
+            "type": "#/components/schemas/SearchResultsBean"
+          }
+        }
+      }
+    },
+    "sha256": "9d3241293438a872a7d38965fe9cd73346570693849822c1b7d4abafea00f378",
+    "url": "https://developer.atlassian.com/server/jira/platform/jira_software_dc_11002_swagger.v3.json",
+    "version": "11.2.1"
+  },
+  "ghes": {
+    "operations": {
+      "apps/create-installation-access-token": {
+        "method": "POST",
+        "path": "/app/installations/{installation_id}/access_tokens",
+        "query": [
+          "client_id"
+        ],
+        "request": {
+          "fields": [
+            "permissions",
+            "repositories",
+            "repository_ids"
+          ],
+          "required": [],
+          "type": "object"
+        },
+        "scopes": [],
+        "success": {
+          "201": {
+            "fields": [
+              "expires_at",
+              "has_multiple_single_files",
+              "permissions",
+              "repositories",
+              "repository_selection",
+              "single_file",
+              "single_file_paths",
+              "token"
+            ],
+            "required": [
+              "expires_at",
+              "token"
+            ],
+            "type": "#/components/schemas/installation-token"
+          }
+        }
+      },
+      "checks/get": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/check-runs/{check_run_id}",
+        "query": [],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "deployment",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "required": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "type": "#/components/schemas/check-run"
+          }
+        }
+      },
+      "checks/list-for-ref": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/commits/{ref}/check-runs",
+        "query": [
+          "app_id",
+          "check_name",
+          "filter",
+          "page",
+          "per_page",
+          "status"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "check_runs",
+              "total_count"
+            ],
+            "required": [
+              "check_runs",
+              "total_count"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      "pulls/get": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/pulls/{pull_number}",
+        "query": [],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "_links",
+              "active_lock_reason",
+              "additions",
+              "assignee",
+              "assignees",
+              "author_association",
+              "auto_merge",
+              "base",
+              "body",
+              "changed_files",
+              "closed_at",
+              "comments",
+              "comments_url",
+              "commits",
+              "commits_url",
+              "created_at",
+              "deletions",
+              "diff_url",
+              "draft",
+              "head",
+              "html_url",
+              "id",
+              "issue_url",
+              "labels",
+              "locked",
+              "maintainer_can_modify",
+              "merge_commit_sha",
+              "mergeable",
+              "mergeable_state",
+              "merged",
+              "merged_at",
+              "merged_by",
+              "milestone",
+              "node_id",
+              "number",
+              "patch_url",
+              "rebaseable",
+              "requested_reviewers",
+              "requested_teams",
+              "review_comment_url",
+              "review_comments",
+              "review_comments_url",
+              "stack",
+              "state",
+              "statuses_url",
+              "title",
+              "updated_at",
+              "url",
+              "user"
+            ],
+            "required": [
+              "_links",
+              "additions",
+              "assignee",
+              "author_association",
+              "auto_merge",
+              "base",
+              "body",
+              "changed_files",
+              "closed_at",
+              "comments",
+              "comments_url",
+              "commits",
+              "commits_url",
+              "created_at",
+              "deletions",
+              "diff_url",
+              "head",
+              "html_url",
+              "id",
+              "issue_url",
+              "labels",
+              "locked",
+              "maintainer_can_modify",
+              "merge_commit_sha",
+              "mergeable",
+              "mergeable_state",
+              "merged",
+              "merged_at",
+              "merged_by",
+              "milestone",
+              "node_id",
+              "number",
+              "patch_url",
+              "review_comment_url",
+              "review_comments",
+              "review_comments_url",
+              "state",
+              "statuses_url",
+              "title",
+              "updated_at",
+              "url",
+              "user"
+            ],
+            "type": "#/components/schemas/pull-request"
+          }
+        }
+      },
+      "pulls/list": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/pulls",
+        "query": [
+          "base",
+          "direction",
+          "head",
+          "page",
+          "per_page",
+          "sort",
+          "state"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [],
+            "required": [],
+            "type": "array"
+          }
+        }
+      },
+      "pulls/list-files": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/pulls/{pull_number}/files",
+        "query": [
+          "page",
+          "per_page"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [],
+            "required": [],
+            "type": "array"
+          }
+        }
+      },
+      "repos/compare-commits": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/compare/{basehead}",
+        "query": [
+          "page",
+          "per_page"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "ahead_by",
+              "base_commit",
+              "behind_by",
+              "commits",
+              "diff_url",
+              "files",
+              "html_url",
+              "merge_base_commit",
+              "patch_url",
+              "permalink_url",
+              "status",
+              "total_commits",
+              "url"
+            ],
+            "required": [
+              "ahead_by",
+              "base_commit",
+              "behind_by",
+              "commits",
+              "diff_url",
+              "html_url",
+              "merge_base_commit",
+              "patch_url",
+              "permalink_url",
+              "status",
+              "total_commits",
+              "url"
+            ],
+            "type": "#/components/schemas/commit-comparison"
+          }
+        }
+      },
+      "repos/get": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}",
+        "query": [],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "allow_auto_merge",
+              "allow_forking",
+              "allow_merge_commit",
+              "allow_rebase_merge",
+              "allow_squash_merge",
+              "allow_update_branch",
+              "anonymous_access_enabled",
+              "archive_url",
+              "archived",
+              "assignees_url",
+              "blobs_url",
+              "branches_url",
+              "clone_url",
+              "code_of_conduct",
+              "collaborators_url",
+              "comments_url",
+              "commits_url",
+              "compare_url",
+              "contents_url",
+              "contributors_url",
+              "created_at",
+              "custom_properties",
+              "default_branch",
+              "delete_branch_on_merge",
+              "deployments_url",
+              "description",
+              "disabled",
+              "downloads_url",
+              "events_url",
+              "fork",
+              "forks",
+              "forks_count",
+              "forks_url",
+              "full_name",
+              "git_commits_url",
+              "git_refs_url",
+              "git_tags_url",
+              "git_url",
+              "has_discussions",
+              "has_downloads",
+              "has_issues",
+              "has_pages",
+              "has_projects",
+              "has_pull_requests",
+              "has_wiki",
+              "homepage",
+              "hooks_url",
+              "html_url",
+              "id",
+              "is_template",
+              "issue_comment_url",
+              "issue_events_url",
+              "issues_url",
+              "keys_url",
+              "labels_url",
+              "language",
+              "languages_url",
+              "license",
+              "master_branch",
+              "merge_commit_message",
+              "merge_commit_title",
+              "merges_url",
+              "milestones_url",
+              "mirror_url",
+              "name",
+              "network_count",
+              "node_id",
+              "notifications_url",
+              "open_issues",
+              "open_issues_count",
+              "organization",
+              "owner",
+              "parent",
+              "permissions",
+              "private",
+              "pull_request_creation_policy",
+              "pulls_url",
+              "pushed_at",
+              "releases_url",
+              "security_and_analysis",
+              "size",
+              "source",
+              "squash_merge_commit_message",
+              "squash_merge_commit_title",
+              "ssh_url",
+              "stargazers_count",
+              "stargazers_url",
+              "statuses_url",
+              "subscribers_count",
+              "subscribers_url",
+              "subscription_url",
+              "svn_url",
+              "tags_url",
+              "teams_url",
+              "temp_clone_token",
+              "template_repository",
+              "topics",
+              "trees_url",
+              "updated_at",
+              "url",
+              "use_squash_pr_title_as_default",
+              "visibility",
+              "watchers",
+              "watchers_count",
+              "web_commit_signoff_required"
+            ],
+            "required": [
+              "archive_url",
+              "archived",
+              "assignees_url",
+              "blobs_url",
+              "branches_url",
+              "clone_url",
+              "collaborators_url",
+              "comments_url",
+              "commits_url",
+              "compare_url",
+              "contents_url",
+              "contributors_url",
+              "created_at",
+              "default_branch",
+              "deployments_url",
+              "description",
+              "disabled",
+              "downloads_url",
+              "events_url",
+              "fork",
+              "forks",
+              "forks_count",
+              "forks_url",
+              "full_name",
+              "git_commits_url",
+              "git_refs_url",
+              "git_tags_url",
+              "git_url",
+              "has_discussions",
+              "has_issues",
+              "has_pages",
+              "has_projects",
+              "has_wiki",
+              "homepage",
+              "hooks_url",
+              "html_url",
+              "id",
+              "issue_comment_url",
+              "issue_events_url",
+              "issues_url",
+              "keys_url",
+              "labels_url",
+              "language",
+              "languages_url",
+              "license",
+              "merges_url",
+              "milestones_url",
+              "mirror_url",
+              "name",
+              "network_count",
+              "node_id",
+              "notifications_url",
+              "open_issues",
+              "open_issues_count",
+              "owner",
+              "private",
+              "pulls_url",
+              "pushed_at",
+              "releases_url",
+              "size",
+              "ssh_url",
+              "stargazers_count",
+              "stargazers_url",
+              "statuses_url",
+              "subscribers_count",
+              "subscribers_url",
+              "subscription_url",
+              "svn_url",
+              "tags_url",
+              "teams_url",
+              "trees_url",
+              "updated_at",
+              "url",
+              "watchers",
+              "watchers_count"
+            ],
+            "type": "#/components/schemas/full-repository"
+          }
+        }
+      },
+      "repos/get-commit": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/commits/{ref}",
+        "query": [
+          "page",
+          "per_page"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "author",
+              "comments_url",
+              "commit",
+              "committer",
+              "files",
+              "html_url",
+              "node_id",
+              "parents",
+              "sha",
+              "stats",
+              "url"
+            ],
+            "required": [
+              "author",
+              "comments_url",
+              "commit",
+              "committer",
+              "html_url",
+              "node_id",
+              "parents",
+              "sha",
+              "url"
+            ],
+            "type": "#/components/schemas/commit"
+          }
+        }
+      }
+    },
+    "sha256": "c397ea64625c958872a0eba5ba7bacb777251849f24cf99898442e2d4e820b7d",
+    "url": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/ghes-3.20/ghes-3.20.json",
+    "version": "1.1.4"
+  },
+  "github": {
+    "operations": {
+      "apps/create-installation-access-token": {
+        "method": "POST",
+        "path": "/app/installations/{installation_id}/access_tokens",
+        "query": [
+          "client_id"
+        ],
+        "request": {
+          "fields": [
+            "permissions",
+            "repositories",
+            "repository_ids"
+          ],
+          "required": [],
+          "type": "object"
+        },
+        "scopes": [],
+        "success": {
+          "201": {
+            "fields": [
+              "expires_at",
+              "has_multiple_single_files",
+              "permissions",
+              "repositories",
+              "repository_selection",
+              "single_file",
+              "single_file_paths",
+              "token"
+            ],
+            "required": [
+              "expires_at",
+              "token"
+            ],
+            "type": "#/components/schemas/installation-token"
+          }
+        }
+      },
+      "checks/create": {
+        "method": "POST",
+        "path": "/repos/{owner}/{repo}/check-runs",
+        "query": [],
+        "request": {
+          "fields": [
+            "actions",
+            "completed_at",
+            "conclusion",
+            "details_url",
+            "external_id",
+            "head_sha",
+            "name",
+            "output",
+            "started_at",
+            "status"
+          ],
+          "required": [
+            "head_sha",
+            "name"
+          ],
+          "type": "object"
+        },
+        "scopes": [],
+        "success": {
+          "201": {
+            "fields": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "deployment",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "required": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "type": "#/components/schemas/check-run"
+          }
+        }
+      },
+      "checks/get": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/check-runs/{check_run_id}",
+        "query": [],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "deployment",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "required": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "type": "#/components/schemas/check-run"
+          }
+        }
+      },
+      "checks/list-for-ref": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/commits/{ref}/check-runs",
+        "query": [
+          "app_id",
+          "check_name",
+          "filter",
+          "page",
+          "per_page",
+          "status"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "check_runs",
+              "total_count"
+            ],
+            "required": [
+              "check_runs",
+              "total_count"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      "checks/update": {
+        "method": "PATCH",
+        "path": "/repos/{owner}/{repo}/check-runs/{check_run_id}",
+        "query": [],
+        "request": {
+          "fields": [
+            "actions",
+            "completed_at",
+            "conclusion",
+            "details_url",
+            "external_id",
+            "name",
+            "output",
+            "started_at",
+            "status"
+          ],
+          "required": [],
+          "type": "object"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "deployment",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "required": [
+              "app",
+              "check_suite",
+              "completed_at",
+              "conclusion",
+              "details_url",
+              "external_id",
+              "head_sha",
+              "html_url",
+              "id",
+              "name",
+              "node_id",
+              "output",
+              "pull_requests",
+              "started_at",
+              "status",
+              "url"
+            ],
+            "type": "#/components/schemas/check-run"
+          }
+        }
+      },
+      "pulls/get": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/pulls/{pull_number}",
+        "query": [],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "_links",
+              "active_lock_reason",
+              "additions",
+              "assignees",
+              "author_association",
+              "auto_merge",
+              "base",
+              "body",
+              "changed_files",
+              "closed_at",
+              "comments",
+              "comments_url",
+              "commits",
+              "commits_url",
+              "created_at",
+              "deletions",
+              "diff_url",
+              "draft",
+              "head",
+              "html_url",
+              "id",
+              "issue_url",
+              "labels",
+              "locked",
+              "maintainer_can_modify",
+              "mergeable",
+              "mergeable_state",
+              "merged",
+              "merged_at",
+              "merged_by",
+              "milestone",
+              "node_id",
+              "number",
+              "patch_url",
+              "rebaseable",
+              "requested_reviewers",
+              "requested_teams",
+              "review_comment_url",
+              "review_comments",
+              "review_comments_url",
+              "stack",
+              "state",
+              "statuses_url",
+              "title",
+              "updated_at",
+              "url",
+              "user"
+            ],
+            "required": [
+              "_links",
+              "additions",
+              "author_association",
+              "auto_merge",
+              "base",
+              "body",
+              "changed_files",
+              "closed_at",
+              "comments",
+              "comments_url",
+              "commits",
+              "commits_url",
+              "created_at",
+              "deletions",
+              "diff_url",
+              "head",
+              "html_url",
+              "id",
+              "issue_url",
+              "labels",
+              "locked",
+              "maintainer_can_modify",
+              "mergeable",
+              "mergeable_state",
+              "merged",
+              "merged_at",
+              "merged_by",
+              "milestone",
+              "node_id",
+              "number",
+              "patch_url",
+              "review_comment_url",
+              "review_comments",
+              "review_comments_url",
+              "state",
+              "statuses_url",
+              "title",
+              "updated_at",
+              "url",
+              "user"
+            ],
+            "type": "#/components/schemas/pull-request"
+          }
+        }
+      },
+      "pulls/list": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/pulls",
+        "query": [
+          "base",
+          "direction",
+          "head",
+          "page",
+          "per_page",
+          "sort",
+          "state"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [],
+            "required": [],
+            "type": "array"
+          }
+        }
+      },
+      "pulls/list-files": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/pulls/{pull_number}/files",
+        "query": [
+          "page",
+          "per_page"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [],
+            "required": [],
+            "type": "array"
+          }
+        }
+      },
+      "repos/compare-commits": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/compare/{basehead}",
+        "query": [
+          "page",
+          "per_page"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "ahead_by",
+              "base_commit",
+              "behind_by",
+              "commits",
+              "diff_url",
+              "files",
+              "html_url",
+              "merge_base_commit",
+              "patch_url",
+              "permalink_url",
+              "status",
+              "total_commits",
+              "url"
+            ],
+            "required": [
+              "ahead_by",
+              "base_commit",
+              "behind_by",
+              "commits",
+              "diff_url",
+              "html_url",
+              "merge_base_commit",
+              "patch_url",
+              "permalink_url",
+              "status",
+              "total_commits",
+              "url"
+            ],
+            "type": "#/components/schemas/commit-comparison"
+          }
+        }
+      },
+      "repos/get": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}",
+        "query": [],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "allow_auto_merge",
+              "allow_forking",
+              "allow_merge_commit",
+              "allow_rebase_merge",
+              "allow_squash_merge",
+              "allow_update_branch",
+              "anonymous_access_enabled",
+              "archive_url",
+              "archived",
+              "assignees_url",
+              "blobs_url",
+              "branches_url",
+              "clone_url",
+              "code_of_conduct",
+              "collaborators_url",
+              "comments_url",
+              "commits_url",
+              "compare_url",
+              "contents_url",
+              "contributors_url",
+              "created_at",
+              "custom_properties",
+              "default_branch",
+              "delete_branch_on_merge",
+              "deployments_url",
+              "description",
+              "disabled",
+              "downloads_url",
+              "events_url",
+              "fork",
+              "forks",
+              "forks_count",
+              "forks_url",
+              "full_name",
+              "git_commits_url",
+              "git_refs_url",
+              "git_tags_url",
+              "git_url",
+              "has_discussions",
+              "has_issues",
+              "has_pages",
+              "has_projects",
+              "has_pull_requests",
+              "has_wiki",
+              "homepage",
+              "hooks_url",
+              "html_url",
+              "id",
+              "is_template",
+              "issue_comment_url",
+              "issue_events_url",
+              "issues_url",
+              "keys_url",
+              "labels_url",
+              "language",
+              "languages_url",
+              "license",
+              "master_branch",
+              "merge_commit_message",
+              "merge_commit_title",
+              "merges_url",
+              "milestones_url",
+              "mirror_url",
+              "name",
+              "network_count",
+              "node_id",
+              "notifications_url",
+              "open_issues",
+              "open_issues_count",
+              "organization",
+              "owner",
+              "parent",
+              "permissions",
+              "private",
+              "pull_request_creation_policy",
+              "pulls_url",
+              "pushed_at",
+              "releases_url",
+              "security_and_analysis",
+              "size",
+              "source",
+              "squash_merge_commit_message",
+              "squash_merge_commit_title",
+              "ssh_url",
+              "stargazers_count",
+              "stargazers_url",
+              "statuses_url",
+              "subscribers_count",
+              "subscribers_url",
+              "subscription_url",
+              "svn_url",
+              "tags_url",
+              "teams_url",
+              "temp_clone_token",
+              "template_repository",
+              "topics",
+              "trees_url",
+              "updated_at",
+              "url",
+              "visibility",
+              "watchers",
+              "watchers_count",
+              "web_commit_signoff_required"
+            ],
+            "required": [
+              "archive_url",
+              "archived",
+              "assignees_url",
+              "blobs_url",
+              "branches_url",
+              "clone_url",
+              "collaborators_url",
+              "comments_url",
+              "commits_url",
+              "compare_url",
+              "contents_url",
+              "contributors_url",
+              "created_at",
+              "default_branch",
+              "deployments_url",
+              "description",
+              "disabled",
+              "downloads_url",
+              "events_url",
+              "fork",
+              "forks",
+              "forks_count",
+              "forks_url",
+              "full_name",
+              "git_commits_url",
+              "git_refs_url",
+              "git_tags_url",
+              "git_url",
+              "has_discussions",
+              "has_issues",
+              "has_pages",
+              "has_projects",
+              "has_wiki",
+              "homepage",
+              "hooks_url",
+              "html_url",
+              "id",
+              "issue_comment_url",
+              "issue_events_url",
+              "issues_url",
+              "keys_url",
+              "labels_url",
+              "language",
+              "languages_url",
+              "license",
+              "merges_url",
+              "milestones_url",
+              "mirror_url",
+              "name",
+              "network_count",
+              "node_id",
+              "notifications_url",
+              "open_issues",
+              "open_issues_count",
+              "owner",
+              "private",
+              "pulls_url",
+              "pushed_at",
+              "releases_url",
+              "size",
+              "ssh_url",
+              "stargazers_count",
+              "stargazers_url",
+              "statuses_url",
+              "subscribers_count",
+              "subscribers_url",
+              "subscription_url",
+              "svn_url",
+              "tags_url",
+              "teams_url",
+              "trees_url",
+              "updated_at",
+              "url",
+              "watchers",
+              "watchers_count"
+            ],
+            "type": "#/components/schemas/full-repository"
+          }
+        }
+      },
+      "repos/get-commit": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/commits/{ref}",
+        "query": [
+          "page",
+          "per_page"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [],
+        "success": {
+          "200": {
+            "fields": [
+              "author",
+              "comments_url",
+              "commit",
+              "committer",
+              "files",
+              "html_url",
+              "node_id",
+              "parents",
+              "sha",
+              "stats",
+              "url"
+            ],
+            "required": [
+              "author",
+              "comments_url",
+              "commit",
+              "committer",
+              "html_url",
+              "node_id",
+              "parents",
+              "sha",
+              "url"
+            ],
+            "type": "#/components/schemas/commit"
+          }
+        }
+      }
+    },
+    "sha256": "8a634bfb82cca96f3daf1bd69f1af36d3970b68568c035f8d4b5c8111e945e54",
+    "url": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.2026-03-10.json",
+    "version": "1.1.4"
+  },
+  "jira": {
+    "operations": {
+      "addComment": {
+        "method": "POST",
+        "path": "/rest/api/3/issue/{issueIdOrKey}/comment",
+        "query": [
+          "expand"
+        ],
+        "request": {
+          "fields": [
+            "author",
+            "body",
+            "created",
+            "id",
+            "jsdAuthorCanSeeRequest",
+            "jsdPublic",
+            "properties",
+            "renderedBody",
+            "self",
+            "updateAuthor",
+            "updated",
+            "visibility"
+          ],
+          "required": [],
+          "type": "#/components/schemas/Comment"
+        },
+        "scopes": [
+          [
+            "write:jira-work"
+          ]
+        ],
+        "success": {
+          "201": {
+            "fields": [
+              "author",
+              "body",
+              "created",
+              "id",
+              "jsdAuthorCanSeeRequest",
+              "jsdPublic",
+              "properties",
+              "renderedBody",
+              "self",
+              "updateAuthor",
+              "updated",
+              "visibility"
+            ],
+            "required": [],
+            "type": "#/components/schemas/Comment"
+          }
+        }
+      },
+      "createIssue": {
+        "method": "POST",
+        "path": "/rest/api/3/issue",
+        "query": [
+          "preferFieldAssociatedErrors",
+          "updateHistory"
+        ],
+        "request": {
+          "fields": [
+            "fields",
+            "historyMetadata",
+            "properties",
+            "transition",
+            "update"
+          ],
+          "required": [],
+          "type": "#/components/schemas/IssueUpdateDetails"
+        },
+        "scopes": [
+          [
+            "write:jira-work"
+          ]
+        ],
+        "success": {
+          "201": {
+            "fields": [
+              "id",
+              "key",
+              "self",
+              "transition",
+              "watchers"
+            ],
+            "required": [],
+            "type": "#/components/schemas/CreatedIssue"
+          }
+        }
+      },
+      "deleteWebhookById": {
+        "method": "DELETE",
+        "path": "/rest/api/3/webhook",
+        "query": [],
+        "request": {
+          "fields": [
+            "webhookIds"
+          ],
+          "required": [
+            "webhookIds"
+          ],
+          "type": "#/components/schemas/ContainerForWebhookIDs"
+        },
+        "scopes": [
+          [
+            "read:jira-work",
+            "manage:jira-webhook"
+          ]
+        ],
+        "success": {
+          "202": {
+            "fields": [],
+            "required": [],
+            "type": "none"
+          }
+        }
+      },
+      "doTransition": {
+        "method": "POST",
+        "path": "/rest/api/3/issue/{issueIdOrKey}/transitions",
+        "query": [
+          "preferFieldAssociatedErrors"
+        ],
+        "request": {
+          "fields": [
+            "fields",
+            "historyMetadata",
+            "properties",
+            "transition",
+            "update"
+          ],
+          "required": [],
+          "type": "#/components/schemas/IssueUpdateDetails"
+        },
+        "scopes": [
+          [
+            "write:jira-work"
+          ]
+        ],
+        "success": {
+          "204": {
+            "fields": [],
+            "required": [],
+            "type": "none"
+          }
+        }
+      },
+      "getComment": {
+        "method": "GET",
+        "path": "/rest/api/3/issue/{issueIdOrKey}/comment/{id}",
+        "query": [
+          "expand"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [
+          [
+            "read:jira-work"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "author",
+              "body",
+              "created",
+              "id",
+              "jsdAuthorCanSeeRequest",
+              "jsdPublic",
+              "properties",
+              "renderedBody",
+              "self",
+              "updateAuthor",
+              "updated",
+              "visibility"
+            ],
+            "required": [],
+            "type": "#/components/schemas/Comment"
+          }
+        }
+      },
+      "getCreateIssueMetaIssueTypeId": {
+        "method": "GET",
+        "path": "/rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes/{issueTypeId}",
+        "query": [
+          "maxResults",
+          "startAt"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [
+          [
+            "read:jira-work"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "fields",
+              "maxResults",
+              "results",
+              "startAt",
+              "total"
+            ],
+            "required": [],
+            "type": "#/components/schemas/PageOfCreateMetaIssueTypeWithField"
+          }
+        }
+      },
+      "getDynamicWebhooksForApp": {
+        "method": "GET",
+        "path": "/rest/api/3/webhook",
+        "query": [
+          "maxResults",
+          "startAt"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [
+          [
+            "read:jira-work",
+            "manage:jira-webhook"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "isLast",
+              "maxResults",
+              "nextPage",
+              "self",
+              "startAt",
+              "total",
+              "values"
+            ],
+            "required": [],
+            "type": "#/components/schemas/PageBeanWebhook"
+          }
+        }
+      },
+      "getIssue": {
+        "method": "GET",
+        "path": "/rest/api/3/issue/{issueIdOrKey}",
+        "query": [
+          "expand",
+          "failFast",
+          "fields",
+          "fieldsByKeys",
+          "properties",
+          "updateHistory"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [
+          [
+            "read:jira-work"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "changelog",
+              "editmeta",
+              "expand",
+              "fields",
+              "fieldsToInclude",
+              "id",
+              "key",
+              "names",
+              "operations",
+              "properties",
+              "renderedFields",
+              "schema",
+              "self",
+              "transitions",
+              "versionedRepresentations"
+            ],
+            "required": [],
+            "type": "#/components/schemas/IssueBean"
+          }
+        }
+      },
+      "getTransitions": {
+        "method": "GET",
+        "path": "/rest/api/3/issue/{issueIdOrKey}/transitions",
+        "query": [
+          "expand",
+          "includeUnavailableTransitions",
+          "skipRemoteOnlyCondition",
+          "sortByOpsBarAndStatus",
+          "transitionId"
+        ],
+        "request": {
+          "fields": [],
+          "required": [],
+          "type": "none"
+        },
+        "scopes": [
+          [
+            "read:jira-work"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "expand",
+              "transitions"
+            ],
+            "required": [],
+            "type": "#/components/schemas/Transitions"
+          }
+        }
+      },
+      "refreshWebhooks": {
+        "method": "PUT",
+        "path": "/rest/api/3/webhook/refresh",
+        "query": [],
+        "request": {
+          "fields": [
+            "webhookIds"
+          ],
+          "required": [
+            "webhookIds"
+          ],
+          "type": "#/components/schemas/ContainerForWebhookIDs"
+        },
+        "scopes": [
+          [
+            "read:jira-work",
+            "manage:jira-webhook"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "expirationDate"
+            ],
+            "required": [
+              "expirationDate"
+            ],
+            "type": "#/components/schemas/WebhooksExpirationDate"
+          }
+        }
+      },
+      "registerDynamicWebhooks": {
+        "method": "POST",
+        "path": "/rest/api/3/webhook",
+        "query": [],
+        "request": {
+          "fields": [
+            "url",
+            "webhooks"
+          ],
+          "required": [
+            "url",
+            "webhooks"
+          ],
+          "type": "#/components/schemas/WebhookRegistrationDetails"
+        },
+        "scopes": [
+          [
+            "read:jira-work",
+            "manage:jira-webhook"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "webhookRegistrationResult"
+            ],
+            "required": [],
+            "type": "#/components/schemas/ContainerForRegisteredWebhooks"
+          }
+        }
+      },
+      "searchAndReconsileIssuesUsingJqlPost": {
+        "method": "POST",
+        "path": "/rest/api/3/search/jql",
+        "query": [],
+        "request": {
+          "fields": [
+            "expand",
+            "fields",
+            "fieldsByKeys",
+            "includeArchivedProjects",
+            "jql",
+            "maxResults",
+            "nextPageToken",
+            "properties",
+            "reconcileIssues"
+          ],
+          "required": [],
+          "type": "#/components/schemas/SearchAndReconcileRequestBean"
+        },
+        "scopes": [
+          [
+            "read:jira-work"
+          ]
+        ],
+        "success": {
+          "200": {
+            "fields": [
+              "isLast",
+              "issues",
+              "names",
+              "nextPageToken",
+              "schema",
+              "warnings"
+            ],
+            "required": [],
+            "type": "#/components/schemas/SearchAndReconcileResults"
+          }
+        }
+      }
+    },
+    "sha256": "79fbaba4331dd35327b3487699d0b653daab3a4169f5aa70d1e7bb2ba8602aa2",
+    "url": "https://dac-static.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
+    "version": "1001.0.0-SNAPSHOT-b645a4b125af27868e93be51f0205cb9f3c1026d"
+  }
+}

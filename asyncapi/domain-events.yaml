@@ -1,0 +1,185 @@
+asyncapi: 3.0.0
+info:
+  title: ALHAZEN chronos
+  version: 0.1.0
+  description: Private durable outbox. Committed project sequence is canonical. At least once, buffer gaps, deduplicate
+    IDs.
+defaultContentType: application/json
+channels:
+  chronos:
+    address: projects/{project}/ledger
+    parameters:
+      project:
+        description: Project ID
+    messages:
+      test.case.created:
+        name: test.case.created
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_case_created
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.case.revised:
+        name: test.case.revised
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_case_revised
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.case.validated:
+        name: test.case.validated
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_case_validated
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.case.approved:
+        name: test.case.approved
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_case_approved
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.run.queued:
+        name: test.run.queued
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_run_queued
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.run.started:
+        name: test.run.started
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_run_started
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.run.heartbeat:
+        name: test.run.heartbeat
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_run_heartbeat
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.assertion.observed:
+        name: test.assertion.observed
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_assertion_observed
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.artifact.recorded:
+        name: test.artifact.recorded
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_artifact_recorded
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.run.completed:
+        name: test.run.completed
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_run_completed
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.run.cancelled:
+        name: test.run.cancelled
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_run_cancelled
+        correlationId:
+          location: $message.payload#/correlation_id
+      test.run.expired:
+        name: test.run.expired
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_test_run_expired
+        correlationId:
+          location: $message.payload#/correlation_id
+      finding.detected:
+        name: finding.detected
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_finding_detected
+        correlationId:
+          location: $message.payload#/correlation_id
+      finding.classified:
+        name: finding.classified
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_finding_classified
+        correlationId:
+          location: $message.payload#/correlation_id
+      regression.detected:
+        name: regression.detected
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_regression_detected
+        correlationId:
+          location: $message.payload#/correlation_id
+      decision.recorded:
+        name: decision.recorded
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_decision_recorded
+        correlationId:
+          location: $message.payload#/correlation_id
+      defect.linked:
+        name: defect.linked
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_defect_linked
+        correlationId:
+          location: $message.payload#/correlation_id
+      requirement.changed:
+        name: requirement.changed
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_requirement_changed
+        correlationId:
+          location: $message.payload#/correlation_id
+      change.observed:
+        name: change.observed
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_change_observed
+        correlationId:
+          location: $message.payload#/correlation_id
+      coverage.invalidated:
+        name: coverage.invalidated
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_coverage_invalidated
+        correlationId:
+          location: $message.payload#/correlation_id
+      source.health.changed:
+        name: source.health.changed
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_source_health_changed
+        correlationId:
+          location: $message.payload#/correlation_id
+      quality.gate.evaluated:
+        name: quality.gate.evaluated
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_quality_gate_evaluated
+        correlationId:
+          location: $message.payload#/correlation_id
+      proposal.drafted:
+        name: proposal.drafted
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_proposal_drafted
+        correlationId:
+          location: $message.payload#/correlation_id
+      proposal.reviewed:
+        name: proposal.reviewed
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_proposal_reviewed
+        correlationId:
+          location: $message.payload#/correlation_id
+      proposal.superseded:
+        name: proposal.superseded
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_proposal_superseded
+        correlationId:
+          location: $message.payload#/correlation_id
+      proposal.dispatched:
+        name: proposal.dispatched
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_proposal_dispatched
+        correlationId:
+          location: $message.payload#/correlation_id
+      proposal.confirmed:
+        name: proposal.confirmed
+        payload:
+          $ref: ../schemas/domain.json#/$defs/Event_proposal_confirmed
+        correlationId:
+          location: $message.payload#/correlation_id
+operations:
+  send_chronos:
+    action: send
+    channel:
+      $ref: '#/channels/chronos'
+  project_events:
+    action: receive
+    channel:
+      $ref: '#/channels/chronos'

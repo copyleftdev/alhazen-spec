@@ -1,0 +1,19 @@
+{
+  "resultType": "complete",
+  "cacheScope": "private",
+  "ttlMs": 0,
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "alhazen",
+      "title": "ALHAZEN Agora",
+      "version": "0.1.0"
+    }
+  },
+  "resources": [
+    {
+      "name": "case_schema",
+      "uri": "alhazen://schemas/case/v1",
+      "mimeType": "application/schema+json"
+    }
+  ]
+}

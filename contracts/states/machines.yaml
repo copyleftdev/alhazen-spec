@@ -1,0 +1,38 @@
+# Transition tuples are [from, event, to, actor role, mandatory guard].
+quality: [verified, falsified, stale, inconclusive, untested, executing, blocked]
+outcomes: [passed, failed, inconclusive, blocked]
+machines:
+  revision:
+    initial: absent
+    terminal: [approved]
+    states: [absent, draft, validated, approved]
+    transitions:
+      - [absent, test.case.created, draft, author, first_version]
+      - [absent, test.case.revised, draft, author, next_version]
+      - [draft, test.case.validated, validated, validator, valid_digest]
+      - [validated, test.case.approved, approved, reviewer, independent_human]
+  run:
+    initial: absent
+    terminal: [completed, cancelled, expired]
+    states: [absent, queued, running, completed, cancelled, expired]
+    transitions:
+      - [absent, test.run.queued, queued, scheduler, approved_target]
+      - [queued, test.run.started, running, runner, assigned]
+      - [running, test.run.heartbeat, running, runner, current_lease]
+      - [running, test.assertion.observed, running, runner, unique_assertion]
+      - [running, test.artifact.recorded, running, verifier, digest_verified]
+      - [running, test.run.completed, completed, evaluator, computed_verdict]
+      - [queued, test.run.cancelled, cancelled, scheduler, may_cancel]
+      - [running, test.run.cancelled, cancelled, scheduler, may_cancel]
+      - [running, test.run.expired, expired, scheduler, lease_elapsed]
+  proposal:
+    initial: absent
+    terminal: [confirmed, superseded, rejected]
+    states: [absent, draft, approved, uncertain, confirmed, superseded, rejected]
+    transitions:
+      - [absent, proposal.drafted, draft, author, scoped_target]
+      - [draft, proposal.reviewed, approved, reviewer, approved_digest]
+      - [draft, proposal.reviewed, rejected, reviewer, rejected_digest]
+      - [approved, proposal.superseded, superseded, connector, changed_precondition]
+      - [approved, proposal.dispatched, uncertain, connector, authorized_egress]
+      - [uncertain, proposal.confirmed, confirmed, connector, exact_readback]

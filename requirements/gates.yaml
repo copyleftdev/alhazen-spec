@@ -1,0 +1,8 @@
+M0: {owner: specification, exit: Reproducible artifacts and DST plus separate container evidence}
+M1: {owner: Codex, exit: Demonstrate service persistence and local sync with recovery and independent review}
+M2: {owner: Praxis, exit: Run the reference histories against isolated runners and durable storage}
+M3: {owner: Agora, exit: Demonstrate authorization parity and denial across transports}
+M4: {owner: Nexus, exit: Certify each enabled provider profile in a consented sandbox}
+M5: {owner: Observatory, exit: Rebuild and compare historical and live snapshots}
+M6: {owner: Sentinel, exit: Evaluate on frozen labels and demonstrate advisory isolation}
+M7: {owner: Verification, exit: Replay seeded crashes and kill the agreed mutants}

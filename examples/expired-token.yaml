@@ -1,0 +1,21 @@
+schema: alhazen/v1
+id: TC-AUTH-0042
+version: 3
+title: Expired API token must be rejected
+type: integration
+priority: critical
+traceability:
+  jira: [PLAT-1042]
+  repository: api-core
+  component: authentication
+execution:
+  runner: script
+  entrypoint: tests/auth/expired_token.py
+  timeout_ms: 10000
+environment:
+  profile: staging
+assertions:
+  - {id: status-code, actual: response.status, operator: equals, expected: 401}
+  - {id: error-code, actual: response.body.code, operator: equals, expected: TOKEN_EXPIRED}
+evidence: [response_metadata, assertion_results, execution_log]
+tags: [security, authentication, regression]

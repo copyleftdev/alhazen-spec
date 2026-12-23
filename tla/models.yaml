@@ -1,0 +1,30 @@
+Verification:
+  invariants: [TypeOK, ApprovalBeforeRun, EvidenceBeforePass, AdviceCannotOverride, NoStaleGreen, PreserveFailures]
+  properties: [TerminalStable]
+  bugs: {approval: ApprovalBeforeRun, evidence: EvidenceBeforePass, advice: AdviceCannotOverride, stale: NoStaleGreen, lease: TerminalStable}
+  witness: RetryWitness
+Replay:
+  invariants: [PrefixEquivalent, NoSkip]
+  properties: [EventualCatchUp]
+  bugs: {duplicate: PrefixEquivalent, gap: PrefixEquivalent}
+  witness: GapWitness
+Egress:
+  invariants: [AuthorizedAtDispatch, NoPrivateToPublic, NoBlindRetry]
+  bugs: {revocation: AuthorizedAtDispatch, disclosure: NoPrivateToPublic, retry: NoBlindRetry}
+  witness: ConfirmationWitness
+Release:
+  invariants: [CurrentReceipt, NonEmptyScope, CompleteInputs, AllRequired]
+  bugs: {empty: NonEmptyScope, partial: CompleteInputs, missing: AllRequired, reuse: CurrentReceipt}
+  witness: AllowWitness
+Workspace:
+  invariants: [AtomicInstall, NoLostDraft, NoDoubleCommit, NoOverwrite, ScopeIsolated]
+  bugs: {partial: AtomicInstall, forget: NoLostDraft, duplicate: NoDoubleCommit, overwrite: NoOverwrite, scope: ScopeIsolated}
+  witness: RecoveryWitness
+TimeAdvance:
+  invariants: [TimersExact, StrictExpiry, SameDecision]
+  bugs: {leap: TimersExact, inclusive: StrictExpiry, cached: SameDecision}
+  witness: AllowWitness
+ReleaseUse:
+  invariants: [InitialPass, StillValid, SameBinding, ConditionKnown, ExactHead]
+  bugs: {revive: InitialPass, expired: StillValid, retarget: SameBinding, unknown: ConditionKnown, preflight: ExactHead}
+  witness: UseWitness

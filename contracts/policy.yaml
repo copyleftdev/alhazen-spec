@@ -1,0 +1,17 @@
+# Strict v1 defaults. Evaluate against the latest fully projected project boundary.
+id: strict-v1
+default: deny
+inputs: [hosted_authority, target, policy_digest, approved_revisions, current_epochs, source_health, executable_coverage, projection_watermark]
+allow_states: [verified]
+deny_order:
+  - offline
+  - empty_scope
+  - policy_changed
+  - stale_snapshot
+  - incomplete_source
+  - uncovered_requirement
+  - missing_proof
+external_writes_default: disabled
+approval_actor_kind: human
+independent_reviewer: true
+advisory_inputs: []
