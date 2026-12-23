@@ -51,3 +51,7 @@ This is a draft. If you can think of a sequence of events where these rules woul
 *Evidence over assumption.*
 
 Don Johnson · [@copyleftdev](https://github.com/copyleftdev)
+
+## License
+
+The ALHAZEN specification, schemas, interface contracts, examples and TLA+ models in this repository are licensed under the [Apache License, Version 2.0](LICENSE). You can use and adapt them in commercial and open source projects under those terms.
