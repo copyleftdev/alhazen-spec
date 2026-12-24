@@ -1,0 +1,35 @@
+# Selected records at the cut after E4 in verification.jsonl, not a backup format.
+# The original schedule_run request body is E4.data.target. Its reply is E4.data.
+organization: LAB
+project: DEMO
+head: 4
+append_ends: [1, 2, 3, 4]
+before: {generation: G1, writer_fence: W1}
+after: {generation: G2, writer_fence: W2}
+lost_reply:
+  principal: scheduler
+  operation: schedule_run
+  idempotency_key: request-004
+  fingerprint: blake3:1b102aae3bbc5dd0b355e46d6c326cbe9260da717e08ab2fbf73145f94df0aaa
+  through: 4
+  status: 200
+  representation:
+    run_id: R1
+    target:
+      revision: {case_id: TC-AUTH-0042, version: 1, digest: 'blake3:7496ac72ad4e4e687c0561a26349b74377fc264732689b73791bbe8ede974eb8'}
+      build: B1
+      environment: staging
+      commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    epoch: 0
+    policy: blake3:db5b782a67611c9a25f3efc01fd0bd87cd7d07dbaba2dc824229056526f545c2
+  etag: '"4"'
+expected:
+  authorized_retry: {status: 200, run_id: R1, head: 4}
+  changed_request: {status: 409, head: 4}
+  stale_writer: fenced
+  stale_head: fenced
+  current_writer: eligible
+  missing_receipt: reject_restore
+  altered_reply: reject_restore
+  # Removing the end at 3 incorrectly groups approval and queue in one append.
+  merged_appends: {ends: [1, 2, 4], read_at: 3, preceding: 2, status: 409, recovery: reject_restore}

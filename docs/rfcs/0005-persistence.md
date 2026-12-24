@@ -2,6 +2,8 @@
 
 Each organization hosts a service responsible for durable shared state. Environments persist working state locally, hydrate from that service and dehydrate back to it. Recurring synchronization and one-time migration are distinct operations. The same access rules apply to both operations.
 
+The [proposed logical storage schema](0009-storage.md) identifies the records needed to recover a project and the state each device must preserve.
+
 ## Authority and failure boundaries
 
 | Data | Durable owner | Environment copy | During disconnection |

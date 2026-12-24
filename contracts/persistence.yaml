@@ -1,0 +1,102 @@
+# Proposed logical records for RFC 0009. Each implementation chooses its physical layout.
+# Prefix every key, unique constraint and reference with its section's scope.
+version: alhazen/persistence/v1
+status: proposed
+requirements: [ALH-LED-01, ALH-LED-05, ALH-SYN-01, ALH-SYN-02, ALH-SYN-03, ALH-SYN-04, ALH-SYN-05, ALH-SYN-07, ALH-SRC-03, ALH-SRC-06]
+scopes:
+  project: [organization, project]
+  workspace: [organization, project, principal, workspace_id, generation, scope]
+
+# Recover these facts before serving the project. Values can be stored by
+# immutable reference when the referenced content has the same recovery guarantee.
+project:
+  authority:
+    key: []
+    values: [head, generation, writer_fence, storage_version]
+  append:
+    key: [through]
+    values: [first_seq, committed_at, origin]
+  event:
+    key: [seq]
+    unique: [[event_id]]
+    values: [event_id, through, canonical_event]
+    payload: Event
+  command_receipt:
+    key: [principal, operation, idempotency_key]
+    values: [fingerprint, through, status, representation, etag]
+  trusted_append:
+    key: [producer, token]
+    values: [fingerprint, through]
+  outbox:
+    key: [destination, seq]
+    values: [delivery_state]
+  context:
+    key: [kind, identity, revision]
+    values: [digest, content]
+  context_use:
+    key: [through, kind, identity]
+    values: [revision]
+  guard:
+    key: [aggregate_kind, aggregate_id]
+    values: [last_seq, state]
+  barrier:
+    key: [cause_event]
+    values: [opened_at_seq, affected_scope, pending_cases, closed_at_seq]
+  assignment:
+    key: [assignment]
+    values: [run_id, runner, grant, deadline, state]
+  workspace_registration:
+    key: [workspace_id]
+    values: [principal, grant_ref, state]
+  stage:
+    key: [object_id]
+    values: [run_id, lease_id, owner, digest, bytes, kind, classification, state, object_ref]
+  artifact_object:
+    key: [artifact_id]
+    values: [event_id, object_ref, availability]
+  provider_inbox:
+    key: [source, delivery_identity]
+    values: [payload_digest, binding_revision, reconciliation_state]
+  provider_cursor:
+    key: [source, binding_revision, stream]
+    values: [watermark, through]
+  dispatch:
+    key: [proposal_id, digest]
+    values: [dispatch_event_id, receipt, resolution]
+
+# Durable during operation. Safe to discard together and replay from zero.
+projections:
+  scope: project
+  cursor:
+    key: [consumer, projection_version]
+    values: [through]
+  examples: [aggregate_versions, run_state, case_epochs, coverage, graph, search, quality]
+
+workspace:
+  installed:
+    key: []
+    values: [format, through, image_digest, cache_until]
+  row:
+    key: [kind, key]
+    values: [etag, value]
+  intent:
+    key: [operation, idempotency_key]
+    values: [original_command, state, journal_order, acknowledgement]
+    payload: WorkspaceIntent
+  pending_object:
+    key: [object_id]
+    values: [run_id, lease_id, digest, bytes, local_ref, state]
+  active_lease:
+    key: [run_id]
+    values: [lease_id, runner, expires_at]
+    payload: Lease
+
+# Each group is all or nothing. The command and trusted variants add to append.
+atomic:
+  append: [authority, append, event, guard, outbox]
+  command: [command_receipt]
+  trusted: [trusted_append]
+  install: [installed, row]
+  acknowledge: [intent]
+append_preconditions: [writer_fence, head]
+disposable_workspace: [installed, row]

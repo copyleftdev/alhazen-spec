@@ -1,6 +1,6 @@
 # ALHAZEN
 
-**The Quality Intelligence Engine** · Draft specification v0.1
+**The Quality Intelligence Engine** · Specification v0.1.0-draft.3
 
 [alhazen.dev](https://alhazen.dev/) · [Explore the spec](https://alhazen.dev/#specifications) · [Run a simulation](https://alhazen.dev/#simulation)
 
@@ -29,6 +29,12 @@ The interesting part is [events 29 and 30](examples/histories/verification.jsonl
 
 You can [replay a similar decision in the browser](https://alhazen.dev/deterministic-simulation-testing/). Watch what happens when the branch moves during a release review. The lab uses synthetic data.
 
+## What if the client never got the reply?
+
+At [event 4](examples/histories/verification.jsonl#L4), the service queued run R1. Imagine the connection dropped before the client heard back. We restore the database. The dashboard still shows R1. When the client retries, do we give it the original run ID or accidentally start another run?
+
+[RFC 0009](docs/rfcs/0009-storage.md) walks through that failure. The [recovery example](examples/histories/recovery.yaml) shows three ways a restore can look right on the dashboard and still be wrong.
+
 ## Reading the specification
 
 Start with the [requirements](docs/prd/ALHAZEN-PRD-v0.1.md) or the [architecture diagrams](docs/architecture.md). The [trace map](requirements/alhazen.yaml) connects each of the 53 requirements to its owner, acceptance check and, where applicable, a formal property.
@@ -41,6 +47,7 @@ Start with the [requirements](docs/prd/ALHAZEN-PRD-v0.1.md) or the [architecture
 | How do systems exchange facts? | [OpenAPI](openapi/openapi.yaml), [AsyncAPI events](asyncapi/domain-events.yaml), [dashboard stream](asyncapi/ui-sse.yaml) |
 | How do we follow a change? | [Jira and GitHub](docs/rfcs/0003-providers.md), [traceability and advisory decisions](docs/rfcs/0004-intelligence.md) |
 | What happens when a workspace goes offline? | [Organization service and local persistence](docs/rfcs/0005-persistence.md) |
+| What has to survive a restore? | [Logical storage schema](contracts/persistence.yaml), [recovery walkthrough](https://alhazen.dev/specifications/storage-recovery/) |
 | How do we reproduce a failure? | [Deterministic simulation](docs/rfcs/0006-dst.md), [virtual time and faults](docs/rfcs/0007-time.md) |
 | What if the target moves during review? | [Release decisions](docs/rfcs/0008-shadow.md), [TLA+ models](tla/README.md) |
 
